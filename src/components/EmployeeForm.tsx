@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
   CONTACT_TYPE_OPTIONS,
   contactsFromEmployee,
@@ -15,11 +15,17 @@ import {
   slugifyLanguage,
   spokenLanguageLabel,
 } from "@/lib/languages";
+import {
+  emptyLocaleContent,
+  localeContentFromEmployee,
+  primaryFromLocaleContent,
+} from "@/lib/locale-content";
 import type {
   ContactLink,
   ContactType,
   Department,
   Employee,
+  EmployeeLocaleContent,
   Language,
   SpokenLanguage,
 } from "@/lib/types";
@@ -36,9 +42,18 @@ type Props = {
 export function EmployeeForm({ departments, languages = [], employee }: Props) {
   const router = useRouter();
   const { t, format } = useLocale();
-  const [name, setName] = useState(employee?.name ?? "");
-  const [bio, setBio] = useState(employee?.bio ?? "");
-  const [position, setPosition] = useState(employee?.position ?? "");
+  const [localeContent, setLocaleContent] = useState(() =>
+    localeContentFromEmployee(employee),
+  );
+  const [spokenLanguages, setSpokenLanguages] = useState<SpokenLanguage[]>(
+    employee?.spokenLanguages ?? [],
+  );
+  const [activeLang, setActiveLang] = useState<SpokenLanguage>(
+    () =>
+      employee?.spokenLanguages?.[0] ||
+      (employee?.localeContent && Object.keys(employee.localeContent)[0]) ||
+      "",
+  );
   const [departmentId, setDepartmentId] = useState(
     employee?.departmentId ?? departments[0]?.id ?? "",
   );
@@ -46,9 +61,6 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
   const [photoUrl, setPhotoUrl] = useState(employee?.photoUrl ?? "");
   const [contacts, setContacts] = useState<ContactLink[]>(() =>
     contactsFromEmployee(employee),
-  );
-  const [spokenLanguages, setSpokenLanguages] = useState<SpokenLanguage[]>(
-    employee?.spokenLanguages ?? [],
   );
   const [languageOptions, setLanguageOptions] = useState(() => {
     const fromApi = languagesToOptions(languages);
@@ -60,17 +72,53 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (spokenLanguages.length === 0) {
+      setActiveLang("");
+      return;
+    }
+    if (!spokenLanguages.includes(activeLang)) {
+      setActiveLang(spokenLanguages[0]);
+    }
+  }, [spokenLanguages, activeLang]);
+
+  const activeContent = activeLang
+    ? localeContent[activeLang] ?? emptyLocaleContent()
+    : emptyLocaleContent();
+  const primaryContent = primaryFromLocaleContent(localeContent);
+
   const previewName = useMemo(
-    () => name.trim() || t.employeeForm.newEmployee,
-    [name, t.employeeForm.newEmployee],
+    () =>
+      activeContent.name.trim() ||
+      primaryContent.name.trim() ||
+      t.employeeForm.newEmployee,
+    [activeContent.name, primaryContent.name, t.employeeForm.newEmployee],
   );
   const departmentName =
     departments.find((d) => d.id === departmentId)?.name || t.employeeForm.department;
 
+  function updateActiveContent(patch: Partial<EmployeeLocaleContent>) {
+    if (!activeLang) return;
+    setLocaleContent((prev) => ({
+      ...prev,
+      [activeLang]: {
+        ...(prev[activeLang] ?? emptyLocaleContent()),
+        ...patch,
+      },
+    }));
+  }
+
   function toggleLanguage(code: SpokenLanguage) {
-    setSpokenLanguages((prev) =>
-      prev.includes(code) ? prev.filter((item) => item !== code) : [...prev, code],
-    );
+    setSpokenLanguages((prev) => {
+      if (prev.includes(code)) {
+        return prev.filter((item) => item !== code);
+      }
+      setLocaleContent((content) =>
+        content[code] ? content : { ...content, [code]: emptyLocaleContent() },
+      );
+      setActiveLang(code);
+      return [...prev, code];
+    });
   }
 
   async function onAddLanguage() {
@@ -87,7 +135,9 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
       );
       if (existing) {
         if (!spokenLanguages.includes(existing.value)) {
-          setSpokenLanguages((prev) => [...prev, existing.value]);
+          toggleLanguage(existing.value);
+        } else {
+          setActiveLang(existing.value);
         }
         setNewLanguage("");
         return;
@@ -105,9 +155,11 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
       setLanguageOptions((prev) =>
         [...prev, option].sort((a, b) => a.label.localeCompare(b.label)),
       );
-      setSpokenLanguages((prev) =>
-        prev.includes(option.value) ? prev : [...prev, option.value],
-      );
+      if (!spokenLanguages.includes(option.value)) {
+        toggleLanguage(option.value);
+      } else {
+        setActiveLang(option.value);
+      }
       setNewLanguage("");
     } catch (err) {
       setError(
@@ -142,18 +194,11 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
     );
   }
 
-  function addContact() {
-    setContacts((prev) => [...prev, emptyContact("website")]);
-  }
-
   function removeContact(id: string) {
-    setContacts((prev) => {
-      const next = prev.filter((item) => item.id !== id);
-      return next.length > 0 ? next : [emptyContact("phone")];
-    });
+    setContacts((prev) => (prev.length <= 1 ? prev : prev.filter((item) => item.id !== id)));
   }
 
-  function typeLabel(type: ContactType) {
+  function contactTypeLabel(type: ContactType) {
     const map: Record<ContactType, string> = {
       phone: t.employeeForm.phone,
       telegram: t.employeeForm.telegram,
@@ -168,17 +213,44 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
     return map[type];
   }
 
+  function languageLabel(code: SpokenLanguage) {
+    return spokenLanguageLabel(
+      code,
+      languageOptions.map((o) => ({
+        id: o.value,
+        name: o.label,
+        slug: o.value,
+        createdAt: "",
+      })),
+    );
+  }
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setSaving(true);
     setError("");
     try {
+      if (spokenLanguages.length === 0) {
+        throw new Error(t.employeeForm.languagesUsedEmpty);
+      }
+
+      const usedContent: Record<string, EmployeeLocaleContent> = {};
+      for (const slug of spokenLanguages) {
+        usedContent[slug] = localeContent[slug] ?? emptyLocaleContent();
+      }
+
+      const primary = primaryFromLocaleContent(usedContent);
+      if (!primary.name.trim() || !primary.position.trim()) {
+        throw new Error(t.employeeForm.needLanguageText);
+      }
+
       const cleaned = sanitizeContacts(contacts);
       const legacy = legacyFieldsFromContacts(cleaned);
       const payload = {
-        name,
-        bio,
-        position,
+        name: primary.name.trim(),
+        bio: primary.bio.trim(),
+        position: primary.position.trim(),
+        localeContent: usedContent,
         departmentId,
         email,
         photoUrl,
@@ -217,42 +289,6 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="block space-y-2 md:col-span-2">
-              <span className="type-label text-[var(--muted)]">
-                {t.employeeForm.fullName}
-              </span>
-              <input
-                className="field"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Bobby Tandy"
-                required
-              />
-            </label>
-
-            <label className="block space-y-2 md:col-span-2">
-              <span className="type-label text-[var(--muted)]">{t.employeeForm.bio}</span>
-              <textarea
-                className="field min-h-[110px] resize-y"
-                value={bio}
-                onChange={(e) => setBio(e.target.value)}
-                placeholder={t.employeeForm.bioPlaceholder}
-              />
-            </label>
-
-            <label className="block space-y-2">
-              <span className="type-label text-[var(--muted)]">
-                {t.employeeForm.position}
-              </span>
-              <input
-                className="field"
-                value={position}
-                onChange={(e) => setPosition(e.target.value)}
-                placeholder={t.employeeForm.positionPlaceholder}
-                required
-              />
-            </label>
-
             <label className="block space-y-2">
               <span className="type-label text-[var(--muted)]">
                 {t.employeeForm.department}
@@ -275,7 +311,7 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
               </select>
             </label>
 
-            <label className="block space-y-2 md:col-span-2">
+            <label className="block space-y-2">
               <span className="type-label text-[var(--muted)]">
                 {t.employeeForm.workEmail}
               </span>
@@ -348,6 +384,96 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
 
         <section
           className="surface animate-rise space-y-5 p-6 md:p-8"
+          style={{ animationDelay: "0.06s" }}
+        >
+          <div>
+            <h2 className="type-section">{t.employeeForm.languagesUsed}</h2>
+            <p className="type-helper mt-1 text-[var(--muted)]">
+              {t.employeeForm.languagesUsedHint}
+            </p>
+          </div>
+
+          {spokenLanguages.length === 0 ? (
+            <p className="type-body rounded-xl border border-dashed border-[rgba(212,175,55,0.25)] bg-black/20 px-4 py-5 text-[var(--muted)]">
+              {t.employeeForm.languagesUsedEmpty}
+            </p>
+          ) : (
+            <>
+              <div className="flex flex-wrap gap-2">
+                {spokenLanguages.map((code) => {
+                  const active = activeLang === code;
+                  const filled = Boolean(
+                    localeContent[code]?.name?.trim() ||
+                      localeContent[code]?.position?.trim() ||
+                      localeContent[code]?.bio?.trim(),
+                  );
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => setActiveLang(code)}
+                      className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
+                        active
+                          ? "bg-[var(--accent)] text-black"
+                          : "border border-[var(--line)] text-[var(--muted)] hover:border-[var(--accent)]"
+                      }`}
+                    >
+                      {languageLabel(code)}
+                      {filled && !active ? (
+                        <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#3ecf8e]" />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                <label className="block space-y-2 md:col-span-2">
+                  <span className="type-label text-[var(--muted)]">
+                    {t.employeeForm.fullName} *
+                  </span>
+                  <input
+                    className="field"
+                    value={activeContent.name}
+                    onChange={(e) => updateActiveContent({ name: e.target.value })}
+                    placeholder="Bobby Tandy"
+                    required
+                  />
+                </label>
+
+                <label className="block space-y-2 md:col-span-2">
+                  <span className="type-label text-[var(--muted)]">
+                    {t.employeeForm.bio}
+                  </span>
+                  <textarea
+                    className="field min-h-[110px] resize-y"
+                    value={activeContent.bio}
+                    onChange={(e) => updateActiveContent({ bio: e.target.value })}
+                    placeholder={t.employeeForm.bioPlaceholder}
+                  />
+                </label>
+
+                <label className="block space-y-2 md:col-span-2">
+                  <span className="type-label text-[var(--muted)]">
+                    {t.employeeForm.position} *
+                  </span>
+                  <input
+                    className="field"
+                    value={activeContent.position}
+                    onChange={(e) =>
+                      updateActiveContent({ position: e.target.value })
+                    }
+                    placeholder={t.employeeForm.positionPlaceholder}
+                    required
+                  />
+                </label>
+              </div>
+            </>
+          )}
+        </section>
+
+        <section
+          className="surface animate-rise space-y-5 p-6 md:p-8"
           style={{ animationDelay: "0.08s" }}
         >
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -357,7 +483,11 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
                 {t.employeeForm.personalContactHint}
               </p>
             </div>
-            <button type="button" className="btn btn-ghost" onClick={addContact}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setContacts((prev) => [...prev, emptyContact()])}
+            >
               {t.employeeForm.addMoreContact}
             </button>
           </div>
@@ -383,7 +513,7 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
                   >
                     {CONTACT_TYPE_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
-                        {typeLabel(option.value)}
+                        {contactTypeLabel(option.value)}
                       </option>
                     ))}
                   </select>
@@ -472,6 +602,11 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
         <div className="surface overflow-hidden p-6">
           <p className="type-helper font-medium uppercase tracking-[0.18em] text-[var(--muted)]">
             {t.employeeForm.preview}
+            {activeLang ? (
+              <span className="ml-2 normal-case tracking-normal text-[var(--accent-strong)]">
+                ({languageLabel(activeLang)})
+              </span>
+            ) : null}
           </p>
           <div className="mt-5 flex flex-col items-center text-center">
             <Avatar name={previewName} logoUrl={photoUrl} size="lg" />
@@ -479,14 +614,14 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
               {format(t.employeeForm.helloIm, { name: previewName })}
             </h2>
             <p className="type-body mt-2 text-[var(--muted)]">
-              {bio.trim() || t.employeeForm.bioPlaceholderPreview}
+              {activeContent.bio.trim() || t.employeeForm.bioPlaceholderPreview}
             </p>
             <div className="type-body mt-4 w-full space-y-2 text-left">
               {[
                 [t.employeeForm.labelName, previewName],
                 [
                   t.employeeForm.labelPosition,
-                  position.trim() || t.employeeForm.position,
+                  activeContent.position.trim() || t.employeeForm.position,
                 ],
                 [t.employeeForm.labelDepartment, departmentName],
                 [t.employeeForm.labelEmail, email.trim() || "email@company.com"],
@@ -510,15 +645,7 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
               ) : (
                 spokenLanguages.map((code) => (
                   <span key={code} className="badge">
-                    {spokenLanguageLabel(
-                      code,
-                      languageOptions.map((o) => ({
-                        id: o.value,
-                        name: o.label,
-                        slug: o.value,
-                        createdAt: "",
-                      })),
-                    )}
+                    {languageLabel(code)}
                   </span>
                 ))
               )}

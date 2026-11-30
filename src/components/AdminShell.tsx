@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { AdminPublic } from "@/lib/backend";
+import { mediaUrl } from "@/lib/client-api";
 import { LanguageToggle } from "./LanguageToggle";
 import { useLocale } from "./LocaleProvider";
 import { LogoutButton } from "./LogoutButton";
@@ -21,6 +22,7 @@ export function AdminShell({
   const [menuOpen, setMenuOpen] = useState(false);
   const profileActive = pathname === "/profile" || pathname.startsWith("/profile/");
   const initial = (admin?.name || "A").trim().slice(0, 1).toUpperCase();
+  const photoSrc = mediaUrl(admin?.photoUrl);
 
   const nav = [
     { href: "/employees", label: t.shell.employees, hint: t.shell.employeesHint },
@@ -89,11 +91,20 @@ export function AdminShell({
         title={t.shell.profile}
       >
         <span
-          className={`relative flex shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,#1a1a1a_0%,#d4af37_100%)] font-bold text-black shadow-[0_0_0_1px_rgba(212,175,55,0.35)] ${
+          className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[linear-gradient(145deg,#1a1a1a_0%,#d4af37_100%)] font-bold text-black shadow-[0_0_0_1px_rgba(212,175,55,0.35)] ${
             compact ? "h-7 w-7 text-[10px]" : "h-10 w-10 text-[14px]"
           }`}
         >
-          {initial}
+          {photoSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={photoSrc}
+              alt={admin?.name || t.shell.profile}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            initial
+          )}
           {!compact ? (
             <span
               aria-hidden

@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { AdminPublic } from "@/lib/backend";
+import { ImageUpload } from "./ImageUpload";
 import { useLocale } from "./LocaleProvider";
 
 export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
@@ -11,6 +12,8 @@ export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
 
   const [name, setName] = useState(admin.name);
   const [email, setEmail] = useState(admin.email);
+  const [photoUrl, setPhotoUrl] = useState(admin.photoUrl ?? "");
+  const [uploading, setUploading] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileError, setProfileError] = useState("");
   const [profileSaved, setProfileSaved] = useState(false);
@@ -22,6 +25,25 @@ export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
   const [passwordError, setPasswordError] = useState("");
   const [passwordSaved, setPasswordSaved] = useState(false);
 
+  async function onUpload(file: File | null) {
+    if (!file) return;
+    setUploading(true);
+    setProfileError("");
+    setProfileSaved(false);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || t.common.uploadFailed);
+      setPhotoUrl(data.url);
+    } catch (err) {
+      setProfileError(err instanceof Error ? err.message : t.common.uploadFailed);
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function onSaveProfile(event: FormEvent) {
     event.preventDefault();
     setProfileSaving(true);
@@ -31,12 +53,13 @@ export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
       const res = await fetch("/api/auth/me", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email }),
+        body: JSON.stringify({ name, email, photoUrl }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || t.common.saveFailed);
       setName(data.admin.name);
       setEmail(data.admin.email);
+      setPhotoUrl(data.admin.photoUrl ?? "");
       setProfileSaved(true);
       router.refresh();
     } catch (err) {
@@ -98,6 +121,19 @@ export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
           <p className="type-helper mt-1 text-[var(--muted)]">{t.profile.detailsHint}</p>
         </div>
 
+        <ImageUpload
+          label={t.profile.profilePhoto}
+          hint={t.profile.profilePhotoHint}
+          value={photoUrl}
+          uploading={uploading}
+          onUpload={onUpload}
+          onClear={() => {
+            setPhotoUrl("");
+            setProfileSaved(false);
+          }}
+          previewShape="circle"
+        />
+
         <label className="block space-y-2">
           <span className="type-label text-[var(--muted)]">{t.profile.name}</span>
           <input
@@ -136,7 +172,11 @@ export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
           </p>
         ) : null}
 
-        <button className="btn btn-primary" type="submit" disabled={profileSaving}>
+        <button
+          className="btn btn-primary"
+          type="submit"
+          disabled={profileSaving || uploading}
+        >
           {profileSaving ? t.common.saving : t.profile.saveProfile}
         </button>
       </form>

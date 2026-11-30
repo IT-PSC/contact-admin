@@ -1,6 +1,8 @@
 export type Department = {
   id: string;
   name: string;
+  languages?: SpokenLanguage[];
+  localeNames?: Record<string, string>;
   createdAt: string;
 };
 
@@ -38,11 +40,18 @@ export type ContactLink = {
   label: string;
 };
 
+export type EmployeeLocaleContent = {
+  name: string;
+  bio: string;
+  position: string;
+};
+
 export type Employee = {
   id: string;
   name: string;
   bio: string;
   position: string;
+  localeContent?: Record<string, EmployeeLocaleContent>;
   departmentId: string;
   email: string;
   photoUrl: string;
@@ -69,6 +78,7 @@ export type EmployeeInput = {
   name: string;
   bio: string;
   position: string;
+  localeContent?: Record<string, Partial<EmployeeLocaleContent>>;
   departmentId: string;
   email: string;
   photoUrl?: string;

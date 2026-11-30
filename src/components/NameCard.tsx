@@ -7,6 +7,10 @@ import {
   resolveEmployeeContacts,
 } from "@/lib/contacts";
 import { spokenLanguageLabel } from "@/lib/languages";
+import {
+  resolveDepartmentName,
+  resolveEmployeeLocale,
+} from "@/lib/locale-content";
 import type { CompanySettings, Employee } from "@/lib/types";
 
 type Lang = "km" | "en" | "zh";
@@ -64,6 +68,7 @@ type Props = {
   employee: Employee;
   company: CompanySettings;
   departmentName: string;
+  departmentLocaleNames?: Record<string, string>;
 };
 
 function ContactIcon({ type }: { type: string }) {
@@ -131,7 +136,12 @@ function ContactIcon({ type }: { type: string }) {
   );
 }
 
-export function NameCard({ employee, company, departmentName }: Props) {
+export function NameCard({
+  employee,
+  company,
+  departmentName,
+  departmentLocaleNames,
+}: Props) {
   const [lang, setLang] = useState<Lang>("en");
   const t = labels[lang];
 
@@ -145,10 +155,25 @@ export function NameCard({ employee, company, departmentName }: Props) {
     [employee],
   );
 
+  const localized = useMemo(
+    () => resolveEmployeeLocale(employee, lang),
+    [employee, lang],
+  );
+
+  const localizedDepartment = useMemo(
+    () =>
+      resolveDepartmentName(
+        { name: departmentName, localeNames: departmentLocaleNames },
+        lang,
+        departmentName,
+      ),
+    [departmentLocaleNames, departmentName, lang],
+  );
+
   const infoRows = [
-    { label: t.name, value: employee.name },
-    { label: t.position, value: employee.position },
-    { label: t.department, value: departmentName },
+    { label: t.name, value: localized.name },
+    { label: t.position, value: localized.position },
+    { label: t.department, value: localizedDepartment },
     { label: t.email, value: employee.email },
   ];
 
@@ -186,12 +211,12 @@ export function NameCard({ employee, company, departmentName }: Props) {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={employee.photoUrl}
-              alt={employee.name}
+              alt={localized.name}
               className="h-full w-full object-cover"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-[linear-gradient(145deg,#2a2a2a,#D4AF37)] text-[34px] font-bold text-black">
-              {employee.name
+              {localized.name
                 .split(" ")
                 .slice(0, 2)
                 .map((p) => p[0]?.toUpperCase() ?? "")
@@ -201,10 +226,10 @@ export function NameCard({ employee, company, departmentName }: Props) {
         </div>
 
         <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-[#111]">
-          {t.hello} {employee.name}.
+          {t.hello} {localized.name}.
         </h1>
         <p className="mx-auto mt-3 max-w-[320px] text-[14px] leading-relaxed text-[#444]">
-          {employee.bio || `${employee.position} · ${company.name}`}
+          {localized.bio || `${localized.position} · ${company.name}`}
         </p>
       </section>
 

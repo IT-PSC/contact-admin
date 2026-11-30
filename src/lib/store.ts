@@ -31,11 +31,44 @@ function normalizeEmployee(raw: Record<string, unknown>, fallbackDeptId = ""): E
   const now = new Date().toISOString();
   const bio = String(raw.bio ?? raw.bioEn ?? raw.subtitle ?? "").trim();
   const position = String(raw.position ?? raw.positionEn ?? "").trim();
+  const localeRaw =
+    raw.localeContent && typeof raw.localeContent === "object"
+      ? (raw.localeContent as Record<string, Record<string, unknown>>)
+      : {};
+  const legacyMap: Record<string, string> = {
+    en: "english",
+    km: "khmer",
+    zh: "chinese",
+  };
+  const localeContent: Record<string, { name: string; bio: string; position: string }> =
+    {};
+  for (const [key, value] of Object.entries(localeRaw)) {
+    const slug = legacyMap[key] ?? key;
+    localeContent[slug] = {
+      name: String(value?.name ?? "").trim(),
+      bio: String(value?.bio ?? "").trim(),
+      position: String(value?.position ?? "").trim(),
+    };
+  }
+  if (
+    !Object.values(localeContent).some((item) => item.name || item.bio || item.position) &&
+    (name || bio || position)
+  ) {
+    localeContent.english = { name, bio, position };
+  }
+  const primary =
+    localeContent.english ||
+    Object.values(localeContent).find((item) => item.name || item.position) || {
+      name,
+      bio,
+      position,
+    };
   const base = {
     id: String(raw.id ?? randomUUID()),
-    name,
-    bio,
-    position,
+    name: primary.name || name,
+    bio: primary.bio || bio,
+    position: primary.position || position,
+    localeContent,
     departmentId: String(raw.departmentId ?? fallbackDeptId),
     email: String(raw.email ?? "").trim(),
     photoUrl: String(raw.photoUrl ?? raw.logoUrl ?? "").trim(),

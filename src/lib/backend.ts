@@ -127,6 +127,7 @@ export type CardPayload = {
   employee: Employee;
   company: CompanySettings;
   departmentName: string;
+  departmentLocaleNames?: Record<string, string>;
 };
 
 export async function getPublicCard(slug: string): Promise<CardPayload | null> {
@@ -154,6 +155,7 @@ export type AdminPublic = {
   id: string;
   name: string;
   email: string;
+  photoUrl?: string;
 };
 
 export async function getCurrentAdmin(): Promise<AdminPublic | null> {
