@@ -4,13 +4,14 @@ import Image from "next/image";
 import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LanguageToggle } from "./LanguageToggle";
+import { PasswordField } from "./PasswordField";
 import { useLocale } from "./LocaleProvider";
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t } = useLocale();
-  const [email, setEmail] = useState("admin@sandai.com");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -74,19 +75,24 @@ export function LoginForm() {
             />
           </label>
 
-          <label className="block space-y-1.5">
-            <span className="text-[11px] font-semibold tracking-[0.14em] text-[#D89C13]">
+          <div className="block space-y-1.5">
+            <label
+              htmlFor="admin-password"
+              className="text-[11px] font-semibold tracking-[0.14em] text-[#D89C13]"
+            >
               {t.login.password}
-            </span>
-            <input
-              className="field w-full"
-              type="password"
+            </label>
+            <PasswordField
+              id="admin-password"
+              className="w-full"
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
+              showLabel={t.login.showPassword}
+              hideLabel={t.login.hidePassword}
             />
-          </label>
+          </div>
 
           {error ? (
             <p className="rounded-xl border border-[#E53935]/40 bg-[#E53935]/12 px-3 py-2 text-sm text-[#ff8a86]">
@@ -102,8 +108,6 @@ export function LoginForm() {
             {loading ? t.login.signingIn : t.login.signIn}
           </button>
         </form>
-
-        <p className="mt-6 text-center text-[12px] text-white/40">{t.login.defaultHint}</p>
       </div>
     </main>
   );

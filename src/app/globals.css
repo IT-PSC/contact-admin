@@ -318,6 +318,11 @@ html[lang="km"] .type-kpi {
   padding-left: 2.85rem;
 }
 
+/* Leave room for the password show/hide button */
+.field.field-with-toggle {
+  padding-right: 2.85rem;
+}
+
 /* Native select: center text + arrow, avoid double-border focus look */
 select.field {
   appearance: none;

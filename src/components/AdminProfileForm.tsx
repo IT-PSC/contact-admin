@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { AdminPublic } from "@/lib/backend";
 import { ImageUpload } from "./ImageUpload";
+import { PasswordField } from "./PasswordField";
 import { useLocale } from "./LocaleProvider";
 
 export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
@@ -198,11 +199,12 @@ export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
           <p className="type-helper mt-1 text-[var(--muted)]">{t.profile.passwordHint}</p>
         </div>
 
-        <label className="block space-y-2">
-          <span className="type-label text-[var(--muted)]">{t.profile.currentPassword}</span>
-          <input
-            className="field"
-            type="password"
+        <div className="block space-y-2">
+          <label htmlFor="current-password" className="type-label text-[var(--muted)]">
+            {t.profile.currentPassword}
+          </label>
+          <PasswordField
+            id="current-password"
             autoComplete="current-password"
             value={currentPassword}
             onChange={(e) => {
@@ -210,14 +212,17 @@ export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
               setPasswordSaved(false);
             }}
             required
+            showLabel={t.profile.showPassword}
+            hideLabel={t.profile.hidePassword}
           />
-        </label>
+        </div>
 
-        <label className="block space-y-2">
-          <span className="type-label text-[var(--muted)]">{t.profile.newPassword}</span>
-          <input
-            className="field"
-            type="password"
+        <div className="block space-y-2">
+          <label htmlFor="new-password" className="type-label text-[var(--muted)]">
+            {t.profile.newPassword}
+          </label>
+          <PasswordField
+            id="new-password"
             autoComplete="new-password"
             value={newPassword}
             onChange={(e) => {
@@ -226,14 +231,17 @@ export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
             }}
             required
             minLength={8}
+            showLabel={t.profile.showPassword}
+            hideLabel={t.profile.hidePassword}
           />
-        </label>
+        </div>
 
-        <label className="block space-y-2">
-          <span className="type-label text-[var(--muted)]">{t.profile.confirmPassword}</span>
-          <input
-            className="field"
-            type="password"
+        <div className="block space-y-2">
+          <label htmlFor="confirm-password" className="type-label text-[var(--muted)]">
+            {t.profile.confirmPassword}
+          </label>
+          <PasswordField
+            id="confirm-password"
             autoComplete="new-password"
             value={confirmPassword}
             onChange={(e) => {
@@ -242,8 +250,10 @@ export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
             }}
             required
             minLength={8}
+            showLabel={t.profile.showPassword}
+            hideLabel={t.profile.hidePassword}
           />
-        </label>
+        </div>
 
         {passwordError ? (
           <p className="type-body rounded-xl bg-[rgba(229,57,53,0.12)] px-4 py-3 text-[var(--danger)]">

@@ -27,12 +27,7 @@ npm run dev
 
 Open [http://localhost:3000/login](http://localhost:3000/login).
 
-Default admin account:
-
-```
-Email:    admin@sandai.com
-Password: Sandai@123
-```
+Admin login uses the email and password set for the admin account. Share those credentials with the client separately.
 
 **Namecard flow**
 

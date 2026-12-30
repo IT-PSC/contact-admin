@@ -31,6 +31,10 @@ yarn-error.log*
 # env files
 .env*.local
 
+# client login sheet (contains the admin password)
+/ADMIN-LOGIN.md
+
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
