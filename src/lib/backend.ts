@@ -7,6 +7,7 @@ import type {
   Employee,
   EmployeeInput,
   Language,
+  ContactTypeDef,
 } from "./types";
 
 export function getBackendUrl() {
@@ -101,6 +102,10 @@ export async function listDepartments(): Promise<Department[]> {
 
 export async function listLanguages(): Promise<Language[]> {
   return backendFetch("/api/languages");
+}
+
+export async function listContactTypes(): Promise<ContactTypeDef[]> {
+  return backendFetch("/api/contact-types");
 }
 
 export async function listEmployees(): Promise<Employee[]> {

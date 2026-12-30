@@ -27,8 +27,8 @@ export function LogoutButton({ compact = false }: { compact?: boolean }) {
       disabled={loading}
       className={
         compact
-          ? "type-nav rounded-full px-3 py-1.5 text-[var(--muted)] hover:text-[#f0d78c]"
-          : "mt-3 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-left text-[13px] font-medium text-white/70 transition hover:border-[#D4AF37]/40 hover:text-[#F0D78C]"
+          ? "type-nav rounded-full px-3 py-1.5 text-[var(--muted)] hover:text-[#EED89D]"
+          : "mt-3 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-left text-[13px] font-medium text-white/70 transition hover:border-[#D89C13]/40 hover:text-[#EED89D]"
       }
     >
       {loading ? t.shell.signingOut : t.shell.signOut}

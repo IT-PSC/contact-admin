@@ -107,14 +107,14 @@ export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
     <div className="grid gap-6 lg:grid-cols-2">
       <form
         onSubmit={onSaveProfile}
-        className="surface animate-rise relative overflow-hidden space-y-5 p-6 md:p-8"
+        className="surface animate-rise relative overflow-hidden space-y-5 p-4 sm:p-6 md:p-8"
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4AF37]/40 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D89C13]/40 to-transparent"
         />
         <div>
-          <p className="type-helper font-medium uppercase tracking-[0.16em] text-[#d4af37]/75">
+          <p className="type-helper font-medium uppercase tracking-[0.16em] text-[#D89C13]/75">
             01
           </p>
           <h2 className="type-section mt-1">{t.profile.detailsTitle}</h2>
@@ -162,7 +162,7 @@ export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
         </label>
 
         {profileError ? (
-          <p className="type-body rounded-xl bg-[rgba(255,107,107,0.1)] px-4 py-3 text-[var(--danger)]">
+          <p className="type-body rounded-xl bg-[rgba(229,57,53,0.12)] px-4 py-3 text-[var(--danger)]">
             {profileError}
           </p>
         ) : null}
@@ -173,7 +173,7 @@ export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
         ) : null}
 
         <button
-          className="btn btn-primary"
+          className="btn btn-primary w-full sm:w-auto"
           type="submit"
           disabled={profileSaving || uploading}
         >
@@ -183,15 +183,15 @@ export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
 
       <form
         onSubmit={onChangePassword}
-        className="surface animate-rise relative overflow-hidden space-y-5 p-6 md:p-8"
+        className="surface animate-rise relative overflow-hidden space-y-5 p-4 sm:p-6 md:p-8"
         style={{ animationDelay: "0.06s" }}
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4AF37]/40 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D89C13]/40 to-transparent"
         />
         <div>
-          <p className="type-helper font-medium uppercase tracking-[0.16em] text-[#d4af37]/75">
+          <p className="type-helper font-medium uppercase tracking-[0.16em] text-[#D89C13]/75">
             02
           </p>
           <h2 className="type-section mt-1">{t.profile.passwordTitle}</h2>
@@ -246,7 +246,7 @@ export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
         </label>
 
         {passwordError ? (
-          <p className="type-body rounded-xl bg-[rgba(255,107,107,0.1)] px-4 py-3 text-[var(--danger)]">
+          <p className="type-body rounded-xl bg-[rgba(229,57,53,0.12)] px-4 py-3 text-[var(--danger)]">
             {passwordError}
           </p>
         ) : null}
@@ -256,7 +256,7 @@ export function AdminProfileForm({ admin }: { admin: AdminPublic }) {
           </p>
         ) : null}
 
-        <button className="btn btn-primary" type="submit" disabled={passwordSaving}>
+        <button className="btn btn-primary w-full sm:w-auto" type="submit" disabled={passwordSaving}>
           {passwordSaving ? t.common.saving : t.profile.changePassword}
         </button>
       </form>

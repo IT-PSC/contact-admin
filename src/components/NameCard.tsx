@@ -8,6 +8,7 @@ import {
 } from "@/lib/contacts";
 import { spokenLanguageLabel } from "@/lib/languages";
 import {
+  resolveCompanyLocale,
   resolveDepartmentName,
   resolveEmployeeLocale,
 } from "@/lib/locale-content";
@@ -85,7 +86,7 @@ function ContactIcon({ type }: { type: string }) {
       <svg {...common}>
         <path
           d="M6.5 4.5h3l1.2 3-1.8 1.8a12 12 0 005.8 5.8l1.8-1.8 3 1.2v3A2 2 0 0117.5 20 13.5 13.5 0 014 6.5a2 2 0 012.5-2z"
-          stroke="#D4AF37"
+          stroke="#D89C13"
           strokeWidth="1.7"
           strokeLinejoin="round"
         />
@@ -97,7 +98,7 @@ function ContactIcon({ type }: { type: string }) {
       <svg {...common}>
         <path
           d="M21 4L3 11.5l6 2.2L17 8l-6.8 7.4 6.3 3.3L21 4z"
-          stroke="#D4AF37"
+          stroke="#D89C13"
           strokeWidth="1.7"
           strokeLinejoin="round"
         />
@@ -109,7 +110,7 @@ function ContactIcon({ type }: { type: string }) {
       <svg {...common}>
         <path
           d="M14 9h2.5V6H14a4 4 0 00-4 4v2H8v3h2v7h3v-7h2.2L16 12h-3v-1a1 1 0 011-1z"
-          fill="#D4AF37"
+          fill="#D89C13"
         />
       </svg>
     );
@@ -119,7 +120,7 @@ function ContactIcon({ type }: { type: string }) {
       <svg {...common}>
         <path
           d="M14 4v9.2a3.3 3.3 0 11-2.4-3.2V7.2A5.7 5.7 0 0014 8V4h3.2A5.4 5.4 0 0120 7.5V10a8.2 8.2 0 01-6-2.4V18a5.5 5.5 0 11-5.5-5.5h.8V15h-.8a2.8 2.8 0 100 5.6A2.8 2.8 0 0014 17.8V4z"
-          fill="#D4AF37"
+          fill="#D89C13"
         />
       </svg>
     );
@@ -128,7 +129,7 @@ function ContactIcon({ type }: { type: string }) {
     <svg {...common}>
       <path
         d="M7 9.5A4.5 4.5 0 0111.5 5H14a4 4 0 010 8h-2M17 14.5A4.5 4.5 0 0112.5 19H10a4 4 0 010-8h2"
-        stroke="#D4AF37"
+        stroke="#D89C13"
         strokeWidth="1.7"
         strokeLinecap="round"
       />
@@ -170,6 +171,11 @@ export function NameCard({
     [departmentLocaleNames, departmentName, lang],
   );
 
+  const localizedCompany = useMemo(
+    () => resolveCompanyLocale(company, lang),
+    [company, lang],
+  );
+
   const infoRows = [
     { label: t.name, value: localized.name },
     { label: t.position, value: localized.position },
@@ -177,36 +183,36 @@ export function NameCard({
     { label: t.email, value: employee.email },
   ];
 
-  const sloganParts = company.slogan.trim().split(/\s+/);
+  const sloganParts = localizedCompany.slogan.trim().split(/\s+/);
   const firstWord = sloganParts[0] || "";
   const restSlogan = sloganParts.slice(1).join(" ");
 
   return (
     <div
       lang={lang === "zh" ? "zh" : lang}
-      className="namecard mx-auto w-full max-w-[430px] overflow-hidden rounded-[28px] border border-[rgba(212,175,55,0.28)] bg-[#050505] text-white shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
+      className="namecard mx-auto w-full max-w-[430px] overflow-hidden rounded-[28px] border border-[rgba(216,156,19,0.28)] bg-[#252525] text-white shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
     >
       {/* Header */}
-      <section className="relative bg-white px-6 pb-8 pt-7 text-center text-[#111]">
+      <section className="relative bg-white px-6 pb-8 pt-7 text-center text-[#252525]">
         <div className="mx-auto mb-5 flex flex-col items-center">
           {company.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={company.logoUrl}
-              alt={company.name}
+              alt={localizedCompany.name}
               className="h-16 w-16 object-contain"
             />
           ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#111] text-[#D4AF37]">
-              {company.name.slice(0, 1)}
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#252525] text-[#D89C13]">
+              {localizedCompany.name.slice(0, 1)}
             </div>
           )}
-          <p className="mt-2 text-[13px] font-bold tracking-[0.22em] text-[#1a1a1a]">
-            {company.name}
+          <p className="mt-2 text-[13px] font-bold tracking-[0.22em] text-[#252525]">
+            {localizedCompany.name}
           </p>
         </div>
 
-        <div className="mx-auto mb-5 h-[128px] w-[128px] overflow-hidden rounded-full border-[3px] border-[#D4AF37] bg-[#f3f3f3] shadow-[0_10px_30px_rgba(212,175,55,0.25)]">
+        <div className="mx-auto mb-5 h-[128px] w-[128px] overflow-hidden rounded-full border-[3px] border-[#D89C13] bg-[#f3f3f3] shadow-[0_10px_30px_rgba(216,156,19,0.25)]">
           {employee.photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -215,7 +221,7 @@ export function NameCard({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-[linear-gradient(145deg,#2a2a2a,#D4AF37)] text-[34px] font-bold text-black">
+            <div className="flex h-full w-full items-center justify-center bg-[linear-gradient(145deg,#2a2a2a,#D89C13)] text-[34px] font-bold text-[#252525]">
               {localized.name
                 .split(" ")
                 .slice(0, 2)
@@ -225,24 +231,24 @@ export function NameCard({
           )}
         </div>
 
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-[#111]">
+        <h1 className="font-[family-name:var(--font-heading)] text-[26px] font-bold leading-tight tracking-tight text-[#252525]">
           {t.hello} {localized.name}.
         </h1>
-        <p className="mx-auto mt-3 max-w-[320px] text-[14px] leading-relaxed text-[#444]">
-          {localized.bio || `${localized.position} · ${company.name}`}
+        <p className="mx-auto mt-3 max-w-[320px] text-[14px] leading-relaxed text-[#252525]/75">
+          {localized.bio || `${localized.position} · ${localizedCompany.name}`}
         </p>
       </section>
 
       {/* Dark info band with angled top */}
-      <section className="relative -mt-1 bg-[linear-gradient(160deg,#0a0a0a_0%,#171717_55%,#0d0d0d_100%)] px-5 pb-8 pt-10">
+      <section className="relative -mt-1 bg-[linear-gradient(160deg,#252525_0%,#2e2e2e_55%,#1c1c1c_100%)] px-5 pb-8 pt-10">
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 -top-8 h-16 bg-[linear-gradient(160deg,#0a0a0a_0%,#171717_100%)]"
+          className="pointer-events-none absolute inset-x-0 -top-8 h-16 bg-[linear-gradient(160deg,#252525_0%,#2e2e2e_100%)]"
           style={{ clipPath: "polygon(0 55%, 100% 0, 100% 100%, 0 100%)" }}
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent opacity-70"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D89C13] to-transparent opacity-70"
         />
 
         <div className="relative space-y-3">
@@ -251,7 +257,7 @@ export function NameCard({
               key={row.label}
               className="flex items-center justify-between gap-3 rounded-full border border-white/10 bg-white/8 px-4 py-3 backdrop-blur-sm"
             >
-              <span className="shrink-0 text-[11px] font-semibold tracking-[0.14em] text-[#D4AF37]">
+              <span className="shrink-0 text-[11px] font-semibold tracking-[0.14em] text-[#D89C13]">
                 {row.label}
               </span>
               <span className="truncate text-right text-[14px] font-medium text-white/95">
@@ -262,14 +268,14 @@ export function NameCard({
 
           {employee.spokenLanguages.length > 0 ? (
             <div className="rounded-[22px] border border-white/10 bg-white/8 px-4 py-3 backdrop-blur-sm">
-              <p className="text-[11px] font-semibold tracking-[0.14em] text-[#D4AF37]">
+              <p className="text-[11px] font-semibold tracking-[0.14em] text-[#D89C13]">
                 {t.languagesKnown}
               </p>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {employee.spokenLanguages.map((code) => (
                   <span
                     key={code}
-                    className="rounded-full border border-[#D4AF37]/35 bg-black/35 px-3 py-1 text-[12px] font-medium text-[#F0D78C]"
+                    className="rounded-full border border-[#D89C13]/35 bg-black/35 px-3 py-1 text-[12px] font-medium text-[#EED89D]"
                   >
                     {spokenLanguageLabel(code)}
                   </span>
@@ -287,19 +293,19 @@ export function NameCard({
           className="pointer-events-none absolute inset-0 opacity-[0.07]"
           style={{
             backgroundImage:
-              "linear-gradient(135deg, #111 1px, transparent 1px), linear-gradient(225deg, #111 1px, transparent 1px)",
+              "linear-gradient(135deg, #252525 1px, transparent 1px), linear-gradient(225deg, #252525 1px, transparent 1px)",
             backgroundSize: "28px 28px",
           }}
         />
-        <p className="relative text-[22px] font-extrabold uppercase leading-snug tracking-[0.04em] text-[#111]">
-          <span className="text-[#D4AF37]">{firstWord}</span>
+        <p className="relative font-[family-name:var(--font-heading)] text-[22px] font-bold uppercase leading-snug tracking-[0.04em] text-[#252525]">
+          <span className="text-[#D89C13]">{firstWord}</span>
           {restSlogan ? ` ${restSlogan}` : ""}
         </p>
       </section>
 
       {/* Personal contacts */}
-      <section className="bg-[linear-gradient(180deg,#111_0%,#050505_100%)] px-5 pb-6 pt-8">
-        <h2 className="mb-4 text-center text-[15px] font-bold tracking-[0.16em] text-white">
+      <section className="bg-[linear-gradient(180deg,#2e2e2e_0%,#252525_100%)] px-5 pb-6 pt-8">
+        <h2 className="mb-4 text-center text-[15px] font-bold tracking-[0.16em] text-[#FFD43B]">
           {t.personalContact}
         </h2>
         <div className="space-y-2.5">
@@ -314,9 +320,9 @@ export function NameCard({
                 href={item.href}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-3 rounded-full border border-white/10 bg-white/8 px-3 py-2.5 transition hover:border-[#D4AF37]/50 hover:bg-white/12"
+                className="flex items-center gap-3 rounded-full border border-white/10 bg-white/8 px-3 py-2.5 transition hover:border-[#D89C13]/50 hover:bg-white/12"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/35 bg-black/40">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D89C13]/35 bg-black/40">
                   <ContactIcon type={item.type} />
                 </span>
                 <span className="truncate text-[13px] text-white/90">{item.label}</span>
@@ -333,8 +339,8 @@ export function NameCard({
               onClick={() => setLang(code)}
               className={`rounded-full px-3 py-1.5 text-[12px] font-semibold transition ${
                 lang === code
-                  ? "bg-[#D4AF37] text-black"
-                  : "border border-white/15 bg-white/5 text-white/70 hover:border-[#D4AF37]/40"
+                  ? "bg-[#D89C13] text-[#252525]"
+                  : "border border-white/15 bg-white/5 text-white/70 hover:border-[#D89C13]/40"
               }`}
             >
               {t.languages[code]}
@@ -344,7 +350,7 @@ export function NameCard({
 
         <a
           href={`/card/${employee.slug}/vcard`}
-          className="mt-5 flex w-full items-center justify-center rounded-full bg-[linear-gradient(135deg,#F0D78C_0%,#D4AF37_50%,#A88720_100%)] px-5 py-3.5 text-[15px] font-bold text-black shadow-[0_12px_28px_rgba(212,175,55,0.35)] transition hover:brightness-105"
+          className="mt-5 flex w-full items-center justify-center rounded-full bg-[linear-gradient(135deg,#EED89D_0%,#D89C13_50%,#B07E0E_100%)] px-5 py-3.5 text-[15px] font-bold text-[#252525] shadow-[0_12px_28px_rgba(216,156,19,0.35)] transition hover:brightness-105"
         >
           {t.addToContact}
         </a>

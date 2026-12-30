@@ -26,14 +26,14 @@ export function Avatar({
       <img
         src={src}
         alt={name}
-        className={`${sizeClass} rounded-2xl object-cover shadow-[0_8px_24px_rgba(12,20,18,0.12)]`}
+        className={`${sizeClass} shrink-0 rounded-2xl object-cover shadow-[0_8px_24px_rgba(12,20,18,0.12)]`}
       />
     );
   }
 
   return (
     <div
-      className={`${sizeClass} flex items-center justify-center rounded-2xl bg-[linear-gradient(145deg,#2a2a2a,#d4af37)] font-semibold text-black shadow-[0_8px_24px_rgba(212,175,55,0.28)]`}
+      className={`${sizeClass} flex shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(145deg,#2a2a2a,#D89C13)] font-semibold text-black shadow-[0_8px_24px_rgba(216,156,19,0.28)]`}
     >
       {initials || "?"}
     </div>

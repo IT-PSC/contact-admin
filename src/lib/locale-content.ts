@@ -1,4 +1,10 @@
-import type { Department, Employee, EmployeeLocaleContent } from "@/lib/types";
+import type {
+  CompanyLocaleContent,
+  CompanySettings,
+  Department,
+  Employee,
+  EmployeeLocaleContent,
+} from "@/lib/types";
 
 export const emptyLocaleContent = (): EmployeeLocaleContent => ({
   name: "",
@@ -128,4 +134,93 @@ export function primaryDepartmentName(
     if (value.trim()) return value.trim();
   }
   return fallback.trim();
+}
+
+export const emptyCompanyLocale = (): CompanyLocaleContent => ({
+  name: "",
+  slogan: "",
+});
+
+export function localeContentFromCompany(
+  company?: Pick<CompanySettings, "name" | "slogan" | "languages" | "localeContent">,
+): Record<string, CompanyLocaleContent> {
+  const result: Record<string, CompanyLocaleContent> = {};
+  if (!company) return result;
+
+  const raw = company.localeContent ?? {};
+  for (const [key, value] of Object.entries(raw)) {
+    const slug = LEGACY_TO_SLUG[key] ?? key;
+    result[slug] = {
+      name: value?.name?.trim() ?? "",
+      slogan: value?.slogan?.trim() ?? "",
+    };
+  }
+
+  if (
+    !Object.values(result).some((item) => item.name || item.slogan) &&
+    (company.name || company.slogan)
+  ) {
+    result.english = {
+      name: company.name ?? "",
+      slogan: company.slogan ?? "",
+    };
+  }
+
+  return result;
+}
+
+export function companyLanguagesFromSettings(
+  company?: Pick<CompanySettings, "languages" | "localeContent" | "name" | "slogan">,
+): string[] {
+  if (company?.languages?.length) return company.languages;
+  const fromLocale = Object.keys(localeContentFromCompany(company));
+  if (fromLocale.length) return fromLocale;
+  return ["english", "khmer", "chinese"];
+}
+
+export function primaryFromCompanyLocale(
+  localeContent: Record<string, CompanyLocaleContent>,
+): CompanyLocaleContent {
+  for (const slug of ["english", "en"]) {
+    const item = localeContent[slug];
+    if (item && (item.name || item.slogan)) return item;
+  }
+  for (const item of Object.values(localeContent)) {
+    if (item.name || item.slogan) return item;
+  }
+  return emptyCompanyLocale();
+}
+
+export function resolveCompanyLocale(
+  company: Pick<CompanySettings, "name" | "slogan" | "localeContent">,
+  cardLang: "en" | "km" | "zh" | string,
+): CompanyLocaleContent {
+  const content = company.localeContent ?? {};
+  const aliases =
+    cardLang in CARD_LANG_ALIASES
+      ? CARD_LANG_ALIASES[cardLang as "en" | "km" | "zh"]
+      : [cardLang];
+
+  for (const slug of aliases) {
+    const localized = content[slug];
+    if (localized?.name?.trim() || localized?.slogan?.trim()) {
+      return {
+        name: localized.name?.trim() || company.name,
+        slogan: localized.slogan?.trim() || company.slogan,
+      };
+    }
+  }
+
+  const direct = content[cardLang];
+  if (direct) {
+    return {
+      name: direct.name?.trim() || company.name,
+      slogan: direct.slogan?.trim() || company.slogan,
+    };
+  }
+
+  return {
+    name: company.name,
+    slogan: company.slogan,
+  };
 }

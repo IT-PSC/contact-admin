@@ -35,7 +35,7 @@ export function ImageUpload({
       </div>
 
       {preview ? (
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={preview}
@@ -48,7 +48,7 @@ export function ImageUpload({
         </div>
       ) : null}
 
-      <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[rgba(212,175,55,0.28)] bg-black/25 px-4 py-7 transition hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]">
+      <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[rgba(216,156,19,0.28)] bg-black/25 px-4 py-7 transition hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]">
         <span className="type-label text-[var(--accent-strong)]">
           {uploading
             ? t.common.uploading

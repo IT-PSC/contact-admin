@@ -21,30 +21,30 @@ export function EmployeesPageClient({
         title={t.employees.title}
         description={t.employees.description}
         action={
-          <Link href="/employees/new" className="btn btn-primary">
+          <Link href="/employees/new" className="btn btn-primary w-full sm:w-auto">
             {t.employees.add}
           </Link>
         }
       />
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <div className="surface animate-rise px-5 py-4">
-          <p className="type-helper font-medium uppercase tracking-[0.16em] text-[var(--muted)]">
+      <div className="mb-5 grid grid-cols-3 gap-2 sm:mb-6 sm:gap-3">
+        <div className="surface animate-rise min-w-0 px-2.5 py-3 sm:px-5 sm:py-4">
+          <p className="type-helper font-medium uppercase leading-snug tracking-[0.08em] text-[var(--muted)] sm:tracking-[0.16em]">
             {t.employees.people}
           </p>
-          <p className="type-kpi mt-2">{employees.length}</p>
+          <p className="type-kpi mt-1 sm:mt-2">{employees.length}</p>
         </div>
-        <div className="surface animate-rise px-5 py-4" style={{ animationDelay: "0.06s" }}>
-          <p className="type-helper font-medium uppercase tracking-[0.16em] text-[var(--muted)]">
+        <div className="surface animate-rise min-w-0 px-2.5 py-3 sm:px-5 sm:py-4" style={{ animationDelay: "0.06s" }}>
+          <p className="type-helper font-medium uppercase leading-snug tracking-[0.08em] text-[var(--muted)] sm:tracking-[0.16em]">
             {t.employees.departments}
           </p>
-          <p className="type-kpi mt-2">{departments.length}</p>
+          <p className="type-kpi mt-1 sm:mt-2">{departments.length}</p>
         </div>
-        <div className="surface animate-rise px-5 py-4" style={{ animationDelay: "0.12s" }}>
-          <p className="type-helper font-medium uppercase tracking-[0.16em] text-[var(--muted)]">
+        <div className="surface animate-rise min-w-0 px-2.5 py-3 sm:px-5 sm:py-4" style={{ animationDelay: "0.12s" }}>
+          <p className="type-helper font-medium uppercase leading-snug tracking-[0.08em] text-[var(--muted)] sm:tracking-[0.16em]">
             {t.employees.withPhoto}
           </p>
-          <p className="type-kpi mt-2">
+          <p className="type-kpi mt-1 sm:mt-2">
             {employees.filter((e) => Boolean(e.photoUrl)).length}
           </p>
         </div>

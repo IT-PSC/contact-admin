@@ -77,7 +77,7 @@ export function EmployeeList({ employees, departments }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="relative z-20 flex flex-col gap-3 border-b border-[rgba(212,175,55,0.14)] pb-4 md:flex-row md:items-center">
+      <div className="relative z-20 flex flex-col gap-3 border-b border-[rgba(216,156,19,0.14)] pb-4 md:flex-row md:items-center">
         <div className="relative flex-1">
           <input
             className="field field-with-icon"
@@ -126,95 +126,100 @@ export function EmployeeList({ employees, departments }: Props) {
           }
         />
       ) : (
-        <div className="stagger">
+        <div className="stagger space-y-3">
           {filtered.map((employee) => (
             <article
               key={employee.id}
-              className="group grid gap-4 border-b border-[rgba(212,175,55,0.12)] py-5 transition duration-200 last:border-b-0 hover:bg-[rgba(212,175,55,0.03)] md:grid-cols-[auto_1fr_auto] md:items-center md:gap-6"
+              className="surface group p-4 transition duration-200 hover:border-[rgba(216,156,19,0.35)] sm:p-5"
             >
-              <Avatar name={employee.name} logoUrl={employee.photoUrl} />
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h2 className="type-card-title truncate text-white">
-                    {employee.name}
-                  </h2>
-                  <span className="badge">
-                    {departmentMap[employee.departmentId] || t.employees.unassigned}
-                  </span>
-                </div>
-                <p className="type-body mt-1.5 line-clamp-2 text-[var(--muted)]">
-                  {employee.bio || employee.position}
-                </p>
-                <div className="type-helper mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--muted)]">
-                  <span className="text-white/70">{employee.position}</span>
-                  {employee.spokenLanguages.length > 0 ? (
-                    <>
-                      <span className="text-[rgba(212,175,55,0.35)]" aria-hidden>
+              <div className="flex gap-3 sm:gap-4">
+                <Avatar name={employee.name} logoUrl={employee.photoUrl} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="type-card-title truncate text-white">
+                      {employee.name}
+                    </h2>
+                    <span className="badge">
+                      {departmentMap[employee.departmentId] || t.employees.unassigned}
+                    </span>
+                  </div>
+                  <p className="type-body mt-1.5 line-clamp-2 text-[var(--muted)]">
+                    {employee.bio || employee.position}
+                  </p>
+                  <div className="type-helper mt-2 space-y-1 text-[var(--muted)]">
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span className="text-white/70">{employee.position}</span>
+                      {employee.spokenLanguages.length > 0 ? (
+                        <>
+                          <span className="text-[rgba(216,156,19,0.35)]" aria-hidden>
+                            ·
+                          </span>
+                          <span>
+                            {employee.spokenLanguages.length === 1
+                              ? t.employees.speaksOne
+                              : format(t.employees.speaksMany, {
+                                  count: employee.spokenLanguages.length,
+                                })}
+                          </span>
+                        </>
+                      ) : null}
+                    </p>
+                    <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <a
+                        className="min-w-0 max-w-full truncate hover:text-[var(--accent)]"
+                        href={`mailto:${employee.email}`}
+                        title={employee.email}
+                      >
+                        {employee.email}
+                      </a>
+                      {employee.phone ? (
+                        <>
+                          <span className="text-[rgba(216,156,19,0.35)]" aria-hidden>
+                            ·
+                          </span>
+                          <span className="whitespace-nowrap">{employee.phone}</span>
+                        </>
+                      ) : null}
+                      <span className="text-[rgba(216,156,19,0.35)]" aria-hidden>
                         ·
                       </span>
                       <span>
-                        {employee.spokenLanguages.length === 1
-                          ? t.employees.speaksOne
-                          : format(t.employees.speaksMany, {
-                              count: employee.spokenLanguages.length,
-                            })}
+                        {format(t.employees.contactLinks, {
+                          count: socialCount(employee),
+                        })}
                       </span>
-                    </>
-                  ) : null}
-                  <span className="text-[rgba(212,175,55,0.35)]" aria-hidden>
-                    ·
-                  </span>
-                  <a className="hover:text-[var(--accent)]" href={`mailto:${employee.email}`}>
-                    {employee.email}
-                  </a>
-                  {employee.phone ? (
-                    <>
-                      <span className="text-[rgba(212,175,55,0.35)]" aria-hidden>
-                        ·
-                      </span>
-                      <span>{employee.phone}</span>
-                    </>
-                  ) : null}
-                  <span className="text-[rgba(212,175,55,0.35)]" aria-hidden>
-                    ·
-                  </span>
-                  <span>
-                    {format(t.employees.contactLinks, {
-                      count: socialCount(employee),
-                    })}
-                  </span>
+                    </p>
+                  </div>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2 md:justify-end">
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
                 <a
                   href={cardUrl(employee.slug)}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn btn-primary"
+                  className="btn btn-primary col-span-2 w-full sm:col-span-1 sm:w-auto"
                 >
                   {t.common.viewCard}
                 </a>
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    onClick={() => setQrEmployee(employee)}
-                  >
-                    {t.employees.qrCode}
-                  </button>
-                  <CopyCardLink slug={employee.slug} />
-                  <Link href={`/employees/${employee.id}/edit`} className="btn btn-ghost">
-                    {t.common.edit}
-                  </Link>
-                  <button
-                    className="btn btn-danger"
-                    type="button"
-                    disabled={deletingId === employee.id}
-                    onClick={() => onDelete(employee.id)}
-                  >
-                    {deletingId === employee.id ? t.common.deleting : t.common.delete}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className="btn btn-ghost w-full sm:w-auto"
+                  onClick={() => setQrEmployee(employee)}
+                >
+                  {t.employees.qrCode}
+                </button>
+                <CopyCardLink slug={employee.slug} className="w-full sm:w-auto" />
+                <Link href={`/employees/${employee.id}/edit`} className="btn btn-ghost w-full sm:w-auto">
+                  {t.common.edit}
+                </Link>
+                <button
+                  className="btn btn-danger w-full sm:w-auto"
+                  type="button"
+                  disabled={deletingId === employee.id}
+                  onClick={() => onDelete(employee.id)}
+                >
+                  {deletingId === employee.id ? t.common.deleting : t.common.delete}
+                </button>
               </div>
             </article>
           ))}

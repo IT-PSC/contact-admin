@@ -1,4 +1,5 @@
-import type { ContactLink, ContactType, Employee } from "./types";
+import { defaultContactIcon } from "./contact-icons";
+import type { ContactLink, ContactType, ContactTypeDef, Employee } from "./types";
 
 export const CONTACT_TYPE_OPTIONS: { value: ContactType; labelKey: string }[] = [
   { value: "phone", labelKey: "phone" },
@@ -11,6 +12,41 @@ export const CONTACT_TYPE_OPTIONS: { value: ContactType; labelKey: string }[] = 
   { value: "website", labelKey: "website" },
   { value: "custom", labelKey: "custom" },
 ];
+
+export const BUILTIN_CONTACT_TYPE_NAMES: Record<string, string> = {
+  phone: "Phone",
+  telegram: "Telegram",
+  facebook: "Facebook",
+  tiktok: "TikTok",
+  linkedin: "LinkedIn",
+  whatsapp: "WhatsApp",
+  instagram: "Instagram",
+  website: "Website",
+  custom: "Custom",
+};
+
+export function fallbackContactTypes(): ContactTypeDef[] {
+  return CONTACT_TYPE_OPTIONS.map((option) => ({
+    id: option.value,
+    name: BUILTIN_CONTACT_TYPE_NAMES[option.value] ?? option.value,
+    slug: option.value,
+    builtin: true,
+    kind: option.value === "phone" || option.value === "whatsapp" ? "phone" : "link",
+    icon: defaultContactIcon(option.value),
+    createdAt: "",
+  }));
+}
+
+export function slugifyContactType(raw: string): string {
+  return String(raw)
+    .trim()
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+}
 
 export function newContactId() {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {

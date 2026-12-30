@@ -1,35 +1,51 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Dangrek&family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 :root {
-  /* SANDAI logo palette: gold + charcoal/black */
-  --ink: #050505;
-  --ink-soft: #141414;
-  --panel: #0b0b0b;
-  --panel-elevated: #161616;
-  --line: rgba(212, 175, 55, 0.16);
-  --muted: #9a9a9a;
-  --text: #f3f3f3;
-  --accent: #d4af37;
-  --accent-soft: rgba(212, 175, 55, 0.14);
-  --accent-strong: #f0d78c;
-  --warn: #c45c26;
-  --danger: #ff6b6b;
-  --glow: rgba(212, 175, 55, 0.22);
+  /* Official SANDAI brand palette */
+  --brand-gold: #d89c13;
+  --brand-charcoal: #252525;
+  --brand-light-gold: #eed89d;
+  --brand-white: #ffffff;
+
+  /* Video text accents — supplementary, not replacements for brand colors */
+  --video-yellow: #ffd43b;
+  --video-red: #e53935;
+  --video-green: #1fa66a;
+
+  --ink: #1c1c1c;
+  --ink-soft: #252525;
+  --panel: #252525;
+  --panel-elevated: #2e2e2e;
+  --line: rgba(216, 156, 19, 0.22);
+  --muted: #b5b5b5;
+  --text: #ffffff;
+  --accent: #d89c13;
+  --accent-soft: rgba(216, 156, 19, 0.16);
+  --accent-strong: #eed89d;
+  --headline: #ffd43b;
+  --warn: #d89c13;
+  --danger: #e53935;
+  --success: #1fa66a;
+  --glow: rgba(216, 156, 19, 0.28);
   --radius: 18px;
-  --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.38);
 
   /* Typography size tokens */
-  --text-page-title: 24px;
-  --text-section: 18px;
+  --text-page-title: 22px;
+  --text-section: 17px;
   --text-card-title: 16px;
   --text-body: 14px;
   --text-helper: 12px;
-  --text-kpi: 28px;
+  --text-kpi: 24px;
 
   --leading-tight: 1.35;
   --leading-body: 1.5;
   --leading-khmer: 1.7;
+
+  --font-heading: "Kantumruy Pro", "Inter", sans-serif;
+  --font-body: "Kantumruy Pro", "Inter", sans-serif;
+  --font-caption: "Dangrek", "Kantumruy Pro", "Inter", sans-serif;
 }
 
 @theme inline {
@@ -45,8 +61,8 @@
   --color-accent-strong: var(--accent-strong);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
-  --font-sans: "Inter", "Noto Sans Khmer", sans-serif;
-  --font-khmer: "Noto Sans Khmer", "Inter", sans-serif;
+  --font-sans: "Kantumruy Pro", "Inter", sans-serif;
+  --font-khmer: "Kantumruy Pro", "Dangrek", sans-serif;
 }
 
 * {
@@ -56,20 +72,28 @@
 html,
 body {
   min-height: 100%;
+  overflow-x: clip;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --text-page-title: 24px;
+    --text-section: 18px;
+    --text-kpi: 28px;
+  }
 }
 
 body {
   margin: 0;
   color: var(--text);
-  /* Inter first for en/vi; Noto Sans Khmer kept as fallback for mixed content */
-  font-family: "Inter", "Noto Sans Khmer", sans-serif;
+  font-family: var(--font-body);
   font-size: var(--text-body);
   font-weight: 400;
   line-height: var(--leading-body);
   background:
-    radial-gradient(1100px 560px at 90% -8%, rgba(212, 175, 55, 0.16), transparent 55%),
-    radial-gradient(900px 480px at -12% 18%, rgba(212, 175, 55, 0.07), transparent 50%),
-    linear-gradient(180deg, #050505 0%, #0d0d0d 45%, #111111 100%);
+    radial-gradient(1100px 560px at 90% -8%, rgba(216, 156, 19, 0.18), transparent 55%),
+    radial-gradient(900px 480px at -12% 18%, rgba(238, 216, 157, 0.08), transparent 50%),
+    linear-gradient(180deg, #252525 0%, #1f1f1f 45%, #1c1c1c 100%);
   background-attachment: fixed;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -78,13 +102,17 @@ body {
 
 /* Language-aware font stacks (set via <html lang="...">) */
 html[lang="km"] body {
-  font-family: "Noto Sans Khmer", "Inter", sans-serif;
+  font-family: "Dangrek", "Kantumruy Pro", sans-serif;
   line-height: var(--leading-khmer);
 }
 
-html[lang="en"] body,
+html[lang="en"] body {
+  font-family: "Kantumruy Pro", "Inter", sans-serif;
+  line-height: var(--leading-body);
+}
+
 html[lang="vi"] body {
-  font-family: "Inter", "Noto Sans Khmer", sans-serif;
+  font-family: "Inter", "Kantumruy Pro", sans-serif;
   line-height: var(--leading-body);
 }
 
@@ -93,7 +121,7 @@ body::before {
   pointer-events: none;
   position: fixed;
   inset: 0;
-  opacity: 0.28;
+  opacity: 0.22;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
   mix-blend-mode: soft-light;
   z-index: 0;
@@ -112,24 +140,28 @@ textarea {
 }
 
 ::selection {
-  background: rgba(212, 175, 55, 0.35);
+  background: rgba(216, 156, 19, 0.4);
   color: #fff;
 }
 
 /* Typography utility classes */
 .type-page-title {
+  font-family: var(--font-heading);
   font-size: var(--text-page-title);
   font-weight: 700;
   line-height: var(--leading-tight);
+  color: var(--headline);
 }
 
 .type-section {
+  font-family: var(--font-heading);
   font-size: var(--text-section);
   font-weight: 600;
   line-height: var(--leading-tight);
 }
 
 .type-card-title {
+  font-family: var(--font-heading);
   font-size: var(--text-card-title);
   font-weight: 600;
   line-height: var(--leading-tight);
@@ -148,6 +180,7 @@ textarea {
 }
 
 .type-helper {
+  font-family: var(--font-caption);
   font-size: var(--text-helper);
   font-weight: 400;
   line-height: 1.45;
@@ -160,9 +193,24 @@ textarea {
 }
 
 .type-kpi {
+  font-family: var(--font-heading);
   font-size: var(--text-kpi);
   font-weight: 700;
   line-height: 1.2;
+}
+
+html[lang="en"] .type-helper,
+html[lang="vi"] .type-helper {
+  font-family: var(--font-body);
+}
+
+html[lang="km"] .type-page-title,
+html[lang="km"] .type-section,
+html[lang="km"] .type-card-title,
+html[lang="km"] .type-nav,
+html[lang="km"] .type-kpi,
+html[lang="km"] .btn {
+  font-family: var(--font-heading);
 }
 
 html[lang="km"] .type-page-title,
@@ -227,8 +275,22 @@ html[lang="km"] .type-kpi {
   animation-delay: 0.24s;
 }
 
+.namecard {
+  font-family: var(--font-heading);
+}
+
+.namecard[lang="km"] {
+  font-family: "Dangrek", "Kantumruy Pro", sans-serif;
+}
+
+.namecard[lang="km"] h1,
+.namecard[lang="km"] h2 {
+  font-family: "Kantumruy Pro", sans-serif;
+  font-weight: 700;
+}
+
 .surface {
-  background: linear-gradient(180deg, rgba(28, 28, 28, 0.96), rgba(18, 18, 18, 0.96));
+  background: linear-gradient(180deg, #2e2e2e, #252525);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -237,8 +299,8 @@ html[lang="km"] .type-kpi {
 
 .field {
   width: 100%;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #0f0f0f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #1c1c1c;
   border-radius: 12px;
   padding: 0.75rem 1rem;
   color: var(--text);
@@ -260,8 +322,8 @@ html[lang="km"] .type-kpi {
 select.field {
   appearance: none;
   -webkit-appearance: none;
-  background-color: #0f0f0f;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%23f3f3f3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-color: #1c1c1c;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 1rem center;
   background-size: 16px 16px;
@@ -293,7 +355,8 @@ select.field:focus {
   gap: 0.5rem;
   border: none;
   border-radius: 999px;
-  padding: 0.7rem 1.2rem;
+  padding: 0.65rem 1rem;
+  font-family: var(--font-heading);
   font-size: var(--text-body);
   font-weight: 600;
   line-height: 1.25;
@@ -324,34 +387,34 @@ html[lang="km"] .btn {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #f0d78c 0%, #d4af37 45%, #a88720 100%);
-  color: #111;
-  box-shadow: 0 10px 24px rgba(212, 175, 55, 0.28);
+  background: linear-gradient(135deg, #eed89d 0%, #d89c13 50%, #b07e0e 100%);
+  color: #252525;
+  box-shadow: 0 10px 24px rgba(216, 156, 19, 0.3);
 }
 
 .btn-primary:hover {
-  box-shadow: 0 14px 28px rgba(212, 175, 55, 0.38);
+  box-shadow: 0 14px 28px rgba(216, 156, 19, 0.4);
 }
 
 .btn-ghost {
   background: transparent;
   color: var(--text);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .btn-ghost:hover {
   background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(212, 175, 55, 0.35);
+  border-color: rgba(216, 156, 19, 0.45);
 }
 
 .btn-danger {
-  background: rgba(255, 107, 107, 0.1);
-  color: #ff8f8f;
-  border: 1px solid rgba(255, 107, 107, 0.22);
+  background: rgba(229, 57, 53, 0.12);
+  color: #ff8a86;
+  border: 1px solid rgba(229, 57, 53, 0.28);
 }
 
 .btn-danger:hover {
-  background: rgba(255, 107, 107, 0.16);
+  background: rgba(229, 57, 53, 0.2);
 }
 
 .badge {
@@ -361,9 +424,21 @@ html[lang="km"] .btn {
   padding: 0.2rem 0.65rem;
   background: var(--accent-soft);
   color: var(--accent-strong);
-  border: 1px solid rgba(212, 175, 55, 0.25);
+  border: 1px solid rgba(216, 156, 19, 0.28);
   font-size: var(--text-helper);
   font-weight: 500;
   letter-spacing: 0.02em;
   line-height: 1.4;
+}
+
+@media (min-width: 640px) {
+  .btn {
+    padding: 0.7rem 1.2rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .surface {
+    border-radius: 16px;
+  }
 }

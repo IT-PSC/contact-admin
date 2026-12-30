@@ -24,6 +24,13 @@ const defaultCompany = (): CompanySettings => ({
   name: "SANDAI",
   logoUrl: "/sandai-logo.png",
   slogan: "SMART STRATEGY STRONGER TOMORROW",
+  languages: ["english", "khmer", "chinese"],
+  localeContent: {
+    english: {
+      name: "SANDAI",
+      slogan: "SMART STRATEGY STRONGER TOMORROW",
+    },
+  },
 });
 
 function normalizeEmployee(raw: Record<string, unknown>, fallbackDeptId = ""): Employee {
@@ -118,6 +125,15 @@ function normalizeStore(raw: Record<string, unknown>): StoreData {
       slogan:
         String(companyRaw.slogan ?? "SMART STRATEGY STRONGER TOMORROW").trim() ||
         "SMART STRATEGY STRONGER TOMORROW",
+      languages: ["english", "khmer", "chinese"],
+      localeContent: {
+        english: {
+          name: String(companyRaw.name ?? "SANDAI").trim() || "SANDAI",
+          slogan:
+            String(companyRaw.slogan ?? "SMART STRATEGY STRONGER TOMORROW").trim() ||
+            "SMART STRATEGY STRONGER TOMORROW",
+        },
+      },
     },
     departments,
     employees,
@@ -215,6 +231,20 @@ export async function updateCompany(input: CompanyInput): Promise<CompanySetting
     name,
     logoUrl: input.logoUrl?.trim() ?? store.company.logoUrl,
     slogan: input.slogan.trim(),
+    languages: input.languages ?? store.company.languages ?? ["english"],
+    localeContent: input.localeContent
+      ? Object.fromEntries(
+          Object.entries(input.localeContent).map(([slug, item]) => [
+            slug,
+            {
+              name: String(item?.name ?? "").trim(),
+              slogan: String(item?.slogan ?? "").trim(),
+            },
+          ]),
+        )
+      : {
+          english: { name, slogan: input.slogan.trim() },
+        },
   };
   await writeStore(store);
   return store.company;

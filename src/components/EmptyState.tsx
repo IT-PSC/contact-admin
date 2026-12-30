@@ -8,8 +8,8 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="surface animate-rise flex flex-col items-start gap-4 px-8 py-12">
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[rgba(212,175,55,0.28)] bg-[var(--accent-soft)] text-[#d4af37]">
+    <div className="surface animate-rise flex flex-col items-start gap-4 px-5 py-8 sm:px-8 sm:py-12">
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[rgba(216,156,19,0.28)] bg-[var(--accent-soft)] text-[#D89C13]">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
           <path
             d="M12 5v14M5 12h14"

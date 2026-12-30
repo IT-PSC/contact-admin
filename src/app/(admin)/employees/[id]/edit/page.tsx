@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { EditEmployeePageClient } from "@/components/EditEmployeePageClient";
-import { getEmployee, listDepartments, listLanguages } from "@/lib/backend";
+import { getEmployee, listContactTypes, listDepartments, listLanguages } from "@/lib/backend";
 
 export const dynamic = "force-dynamic";
 
@@ -12,10 +12,11 @@ type Props = { params: Promise<{ id: string }> };
 
 export default async function EditEmployeePage({ params }: Props) {
   const { id } = await params;
-  const [employee, departments, languages] = await Promise.all([
+  const [employee, departments, languages, contactTypes] = await Promise.all([
     getEmployee(id),
     listDepartments(),
     listLanguages(),
+    listContactTypes(),
   ]);
 
   if (!employee) notFound();
@@ -25,6 +26,7 @@ export default async function EditEmployeePage({ params }: Props) {
       employee={employee}
       departments={departments}
       languages={languages}
+      contactTypes={contactTypes}
       webBase={webBase}
     />
   );

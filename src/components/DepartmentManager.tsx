@@ -217,7 +217,7 @@ export function DepartmentManager({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[0.95fr_1.15fr]">
-      <form onSubmit={saveDepartment} className="surface animate-rise h-fit space-y-5 p-6">
+      <form onSubmit={saveDepartment} className="surface animate-rise h-fit space-y-5 p-4 sm:p-6">
         <div>
           <h2 className="type-section">
             {editingId ? t.departments.rename : t.departments.addTitle}
@@ -266,7 +266,7 @@ export function DepartmentManager({
             />
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-ghost w-full sm:w-auto"
               disabled={addingLanguage || !newLanguage.trim()}
               onClick={() => void onAddLanguage()}
             >
@@ -286,7 +286,7 @@ export function DepartmentManager({
           </div>
 
           {selectedLanguages.length === 0 ? (
-            <p className="type-body rounded-xl border border-dashed border-[rgba(212,175,55,0.25)] bg-black/20 px-4 py-4 text-[var(--muted)]">
+            <p className="type-body rounded-xl border border-dashed border-[rgba(216,156,19,0.25)] bg-black/20 px-4 py-4 text-[var(--muted)]">
               {t.departments.languagesUsedEmpty}
             </p>
           ) : (
@@ -308,7 +308,7 @@ export function DepartmentManager({
                     >
                       {languageLabel(code)}
                       {filled && !active ? (
-                        <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#3ecf8e]" />
+                        <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#1FA66A]" />
                       ) : null}
                     </button>
                   );
@@ -338,13 +338,13 @@ export function DepartmentManager({
         </div>
 
         {error ? (
-          <p className="type-body rounded-xl bg-[#fff5f4] px-4 py-3 text-[var(--danger)]">
+          <p className="type-body rounded-xl bg-[rgba(229,57,53,0.12)] px-4 py-3 text-[var(--danger)]">
             {error}
           </p>
         ) : null}
 
         <div className="flex flex-wrap gap-2">
-          <button className="btn btn-primary" type="submit" disabled={busy}>
+          <button className="btn btn-primary w-full sm:w-auto" type="submit" disabled={busy}>
             {busy
               ? t.common.saving
               : editingId
@@ -354,7 +354,7 @@ export function DepartmentManager({
           {editingId ? (
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-ghost w-full sm:w-auto"
               onClick={resetForm}
               disabled={busy}
             >
@@ -378,8 +378,8 @@ export function DepartmentManager({
               return (
                 <article
                   key={department.id}
-                  className={`surface flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between ${
-                    isEditing ? "shadow-[inset_0_0_0_1px_rgba(212,175,55,0.35)]" : ""
+                  className={`surface flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 ${
+                    isEditing ? "shadow-[inset_0_0_0_1px_rgba(216,156,19,0.35)]" : ""
                   }`}
                 >
                   <div className="min-w-0 flex-1">
@@ -403,10 +403,10 @@ export function DepartmentManager({
                       </div>
                     ) : null}
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                     <button
                       type="button"
-                      className="btn btn-ghost"
+                      className="btn btn-ghost w-full sm:w-auto"
                       onClick={() => startEdit(department)}
                       disabled={busy}
                     >
@@ -414,7 +414,7 @@ export function DepartmentManager({
                     </button>
                     <button
                       type="button"
-                      className="btn btn-danger"
+                      className="btn btn-danger w-full sm:w-auto"
                       disabled={busy}
                       onClick={() => remove(department.id)}
                     >

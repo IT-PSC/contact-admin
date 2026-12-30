@@ -24,10 +24,10 @@ export default function AdminError({
       <p className="type-helper font-medium uppercase tracking-[0.16em] text-[var(--muted)]">
         SANDAI
       </p>
-      <h1 className="mt-3 text-2xl font-bold text-white">
+      <h1 className="type-page-title mt-3">
         {isBackend ? t.error.backendTitle : t.error.genericTitle}
       </h1>
-      <p className="mt-3 text-sm text-white/60">
+      <p className="mt-3 text-sm text-white/80">
         {isBackend
           ? t.error.backendDesc
           : error.message || t.error.unexpected}

@@ -13,7 +13,7 @@ export function LanguageToggle({
   if (variant === "header") {
     return (
       <div
-        className="flex shrink-0 items-center gap-0.5 rounded-full border border-[rgba(212,175,55,0.22)] bg-black/30 p-0.5"
+        className="flex shrink-0 items-center gap-0.5 rounded-full border border-[rgba(216,156,19,0.22)] bg-black/30 p-0.5"
         role="group"
         aria-label={t.shell.language}
       >
@@ -26,7 +26,7 @@ export function LanguageToggle({
               onClick={() => setLocale(item.code)}
               className={`type-nav rounded-full px-2.5 py-1 transition ${
                 active
-                  ? "bg-[rgba(212,175,55,0.2)] text-[#f0d78c]"
+                  ? "bg-[rgba(216,156,19,0.2)] text-[#EED89D]"
                   : "text-white/50 hover:text-white/80"
               }`}
               aria-pressed={active}
@@ -43,7 +43,7 @@ export function LanguageToggle({
     return (
       <div className="mb-5 flex justify-end">
         <div
-          className="flex items-center gap-0.5 rounded-full border border-[rgba(212,175,55,0.28)] bg-black/35 p-0.5"
+          className="flex items-center gap-0.5 rounded-full border border-[rgba(216,156,19,0.28)] bg-black/35 p-0.5"
           role="group"
           aria-label={t.shell.language}
         >
@@ -56,7 +56,7 @@ export function LanguageToggle({
                 onClick={() => setLocale(item.code)}
                 className={`rounded-full px-3 py-1.5 text-[12px] font-semibold tracking-wide transition ${
                   active
-                    ? "bg-[rgba(212,175,55,0.22)] text-[#F0D78C]"
+                    ? "bg-[rgba(216,156,19,0.22)] text-[#EED89D]"
                     : "text-white/45 hover:text-white/75"
                 }`}
                 aria-pressed={active}
@@ -71,8 +71,8 @@ export function LanguageToggle({
   }
 
   return (
-    <div className="rounded-2xl border border-[rgba(212,175,55,0.16)] bg-black/30 p-3">
-      <p className="type-helper mb-2 uppercase tracking-[0.18em] text-[#d4af37]/70">
+    <div className="rounded-2xl border border-[rgba(216,156,19,0.16)] bg-black/30 p-3">
+      <p className="type-helper mb-2 uppercase tracking-[0.18em] text-[#D89C13]/70">
         {t.shell.language}
       </p>
       <div
@@ -89,7 +89,7 @@ export function LanguageToggle({
               onClick={() => setLocale(item.code)}
               className={`rounded-xl px-3 py-2 text-[13px] font-medium transition ${
                 active
-                  ? "bg-[rgba(212,175,55,0.16)] text-[#f0d78c] shadow-[inset_0_0_0_1px_rgba(212,175,55,0.28)]"
+                  ? "bg-[rgba(216,156,19,0.16)] text-[#EED89D] shadow-[inset_0_0_0_1px_rgba(216,156,19,0.28)]"
                   : "text-white/55 hover:bg-white/5 hover:text-white/80"
               }`}
               aria-pressed={active}

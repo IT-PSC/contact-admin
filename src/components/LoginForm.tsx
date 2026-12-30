@@ -39,8 +39,8 @@ export function LoginForm() {
   }
 
   return (
-    <main className="relative z-10 flex min-h-screen items-center justify-center px-4 py-10">
-      <div className="w-full max-w-[420px] overflow-hidden rounded-[28px] border border-[rgba(212,175,55,0.28)] bg-[linear-gradient(165deg,#050505_0%,#141414_55%,#0a0a0a_100%)] p-7 text-white shadow-[0_30px_80px_rgba(0,0,0,0.55)] sm:p-9">
+    <main className="relative z-10 flex min-h-screen items-center justify-center px-3 py-6 sm:px-4 sm:py-10">
+      <div className="w-full max-w-[420px] overflow-hidden rounded-[24px] border border-[rgba(216,156,19,0.28)] bg-[linear-gradient(165deg,#252525_0%,#2e2e2e_55%,#1c1c1c_100%)] p-5 text-white shadow-[0_30px_80px_rgba(0,0,0,0.55)] sm:rounded-[28px] sm:p-9">
         <LanguageToggle variant="login" />
 
         <div className="mb-8 text-center">
@@ -52,16 +52,16 @@ export function LoginForm() {
             className="mx-auto h-[72px] w-[72px] object-contain"
             priority
           />
-          <p className="mt-3 text-[12px] font-bold tracking-[0.28em] text-[#F0D78C]">
+          <p className="mt-3 text-[12px] font-bold tracking-[0.28em] text-[#EED89D]">
             SANDAI
           </p>
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight">{t.login.title}</h1>
-          <p className="mt-2 text-sm text-white/55">{t.login.subtitle}</p>
+          <h1 className="type-page-title mt-3 tracking-tight">{t.login.title}</h1>
+          <p className="mt-2 text-sm text-white/80">{t.login.subtitle}</p>
         </div>
 
         <form onSubmit={onSubmit} className="space-y-4">
           <label className="block space-y-1.5">
-            <span className="text-[11px] font-semibold tracking-[0.14em] text-[#D4AF37]">
+            <span className="text-[11px] font-semibold tracking-[0.14em] text-[#D89C13]">
               {t.login.email}
             </span>
             <input
@@ -75,7 +75,7 @@ export function LoginForm() {
           </label>
 
           <label className="block space-y-1.5">
-            <span className="text-[11px] font-semibold tracking-[0.14em] text-[#D4AF37]">
+            <span className="text-[11px] font-semibold tracking-[0.14em] text-[#D89C13]">
               {t.login.password}
             </span>
             <input
@@ -89,7 +89,7 @@ export function LoginForm() {
           </label>
 
           {error ? (
-            <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+            <p className="rounded-xl border border-[#E53935]/40 bg-[#E53935]/12 px-3 py-2 text-sm text-[#ff8a86]">
               {error}
             </p>
           ) : null}

@@ -50,11 +50,14 @@ export function FancySelect({
     const button = buttonRef.current;
     if (!button) return;
     const rect = button.getBoundingClientRect();
-    const width = Math.max(rect.width, 220);
+    const width = Math.min(Math.max(rect.width, 220), window.innerWidth - 16);
     let left = rect.right - width;
     left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
+    const menuHeight = Math.min(288, options.length * 44 + 16);
+    const spaceBelow = window.innerHeight - rect.bottom - 12;
+    const openUp = spaceBelow < menuHeight && rect.top > spaceBelow;
     setPos({
-      top: rect.bottom + 8,
+      top: openUp ? Math.max(8, rect.top - menuHeight - 8) : rect.bottom + 8,
       left,
       width,
     });
@@ -114,7 +117,7 @@ export function FancySelect({
               width: pos.width,
               zIndex: 9999,
             }}
-            className="max-h-72 overflow-auto rounded-2xl border border-[rgba(212,175,55,0.35)] bg-[#0a0a0a] py-2 shadow-[0_24px_60px_rgba(0,0,0,0.75)]"
+            className="max-h-72 overflow-auto rounded-2xl border border-[rgba(216,156,19,0.35)] bg-[#252525] py-2 shadow-[0_24px_60px_rgba(0,0,0,0.75)]"
           >
             {options.map((option) => {
               const active = option.value === value;
@@ -128,8 +131,8 @@ export function FancySelect({
                     }}
                     className={`flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[14px] transition ${
                       active
-                        ? "bg-[rgba(212,175,55,0.18)] text-[#F0D78C]"
-                        : "text-[#f3f3f3] hover:bg-[#1a1a1a]"
+                        ? "bg-[rgba(216,156,19,0.18)] text-[#EED89D]"
+                        : "text-[#ffffff] hover:bg-[#1a1a1a]"
                     }`}
                   >
                     <span
@@ -173,13 +176,13 @@ export function FancySelect({
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((prev) => !prev)}
-        className={`flex min-h-[46px] w-full items-center justify-between gap-3 rounded-xl border bg-[#0f0f0f] px-4 py-2.5 text-left text-[14px] outline-none transition ${
+        className={`flex min-h-[46px] w-full items-center justify-between gap-3 rounded-xl border bg-[#1c1c1c] px-4 py-2.5 text-left text-[14px] outline-none transition ${
           open
-            ? "border-[rgba(212,175,55,0.55)]"
+            ? "border-[rgba(216,156,19,0.55)]"
             : "border-white/10 hover:border-white/20"
         }`}
       >
-        <span className="truncate text-[#f3f3f3]">{selected?.label ?? ""}</span>
+        <span className="truncate text-[#ffffff]">{selected?.label ?? ""}</span>
         <svg
           width="16"
           height="16"

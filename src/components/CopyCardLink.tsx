@@ -4,7 +4,13 @@ import { useState } from "react";
 import { cardUrl } from "@/lib/client-api";
 import { useLocale } from "./LocaleProvider";
 
-export function CopyCardLink({ slug }: { slug: string }) {
+export function CopyCardLink({
+  slug,
+  className = "",
+}: {
+  slug: string;
+  className?: string;
+}) {
   const { t } = useLocale();
   const [copied, setCopied] = useState(false);
 
@@ -20,7 +26,7 @@ export function CopyCardLink({ slug }: { slug: string }) {
   }
 
   return (
-    <button type="button" className="btn btn-ghost" onClick={onCopy}>
+    <button type="button" className={`btn btn-ghost ${className}`} onClick={onCopy}>
       {copied ? t.common.copied : t.common.copyCardLink}
     </button>
   );

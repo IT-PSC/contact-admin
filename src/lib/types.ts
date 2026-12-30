@@ -6,14 +6,21 @@ export type Department = {
   createdAt: string;
 };
 
+/** Slug for a spoken language (preset or custom). */
+export type SpokenLanguage = string;
+
+export type CompanyLocaleContent = {
+  name: string;
+  slogan: string;
+};
+
 export type CompanySettings = {
   name: string;
   logoUrl: string;
   slogan: string;
+  languages?: SpokenLanguage[];
+  localeContent?: Record<string, CompanyLocaleContent>;
 };
-
-/** Slug for a spoken language (preset or custom). */
-export type SpokenLanguage = string;
 
 export type Language = {
   id: string;
@@ -22,16 +29,20 @@ export type Language = {
   createdAt: string;
 };
 
-export type ContactType =
-  | "phone"
-  | "telegram"
-  | "facebook"
-  | "tiktok"
-  | "linkedin"
-  | "whatsapp"
-  | "instagram"
-  | "website"
-  | "custom";
+/** Built-in or admin-created contact type slug, e.g. "phone", "line". */
+export type ContactType = string;
+
+export type ContactKind = "phone" | "link";
+
+export type ContactTypeDef = {
+  id: string;
+  name: string;
+  slug: string;
+  builtin: boolean;
+  kind: ContactKind;
+  icon: string;
+  createdAt: string;
+};
 
 export type ContactLink = {
   id: string;
@@ -95,4 +106,6 @@ export type CompanyInput = {
   name: string;
   logoUrl?: string;
   slogan: string;
+  languages?: SpokenLanguage[];
+  localeContent?: Record<string, Partial<CompanyLocaleContent>>;
 };

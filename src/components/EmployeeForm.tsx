@@ -3,11 +3,18 @@
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
-  CONTACT_TYPE_OPTIONS,
+  CONTACT_ICON_KEYS,
+  defaultContactIcon,
+  type ContactIconKey,
+} from "@/lib/contact-icons";
+import {
+  BUILTIN_CONTACT_TYPE_NAMES,
   contactsFromEmployee,
   emptyContact,
+  fallbackContactTypes,
   legacyFieldsFromContacts,
   sanitizeContacts,
+  slugifyContactType,
 } from "@/lib/contacts";
 import {
   DEFAULT_LANGUAGE_OPTIONS,
@@ -23,6 +30,7 @@ import {
 import type {
   ContactLink,
   ContactType,
+  ContactTypeDef,
   Department,
   Employee,
   EmployeeLocaleContent,
@@ -30,16 +38,37 @@ import type {
   SpokenLanguage,
 } from "@/lib/types";
 import { Avatar } from "./Avatar";
+import { ContactIconPicker, ContactTypeIcon } from "./ContactTypeIcon";
 import { ImageUpload } from "./ImageUpload";
 import { useLocale } from "./LocaleProvider";
 
 type Props = {
   departments: Department[];
   languages?: Language[];
+  contactTypes?: ContactTypeDef[];
   employee?: Employee;
 };
 
-export function EmployeeForm({ departments, languages = [], employee }: Props) {
+function sortContactTypes(types: ContactTypeDef[]) {
+  const order = new Map(
+    fallbackContactTypes().map((type, index) => [type.slug, index]),
+  );
+  return [...types].sort((a, b) => {
+    const ai = order.get(a.slug);
+    const bi = order.get(b.slug);
+    if (ai !== undefined && bi !== undefined) return ai - bi;
+    if (ai !== undefined) return -1;
+    if (bi !== undefined) return 1;
+    return a.name.localeCompare(b.name);
+  });
+}
+
+export function EmployeeForm({
+  departments,
+  languages = [],
+  contactTypes = [],
+  employee,
+}: Props) {
   const router = useRouter();
   const { t, format } = useLocale();
   const [localeContent, setLocaleContent] = useState(() =>
@@ -68,6 +97,18 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
   });
   const [newLanguage, setNewLanguage] = useState("");
   const [addingLanguage, setAddingLanguage] = useState(false);
+  const [typeOptions, setTypeOptions] = useState<ContactTypeDef[]>(() =>
+    sortContactTypes(contactTypes.length > 0 ? contactTypes : fallbackContactTypes()),
+  );
+  const [newTypeName, setNewTypeName] = useState("");
+  const [newTypeIcon, setNewTypeIcon] = useState<ContactIconKey>("link");
+  const [newTypeIconTouched, setNewTypeIconTouched] = useState(false);
+  const [addingType, setAddingType] = useState(false);
+  const [editingTypeId, setEditingTypeId] = useState("");
+  const [editingTypeName, setEditingTypeName] = useState("");
+  const [editingTypeIcon, setEditingTypeIcon] = useState<ContactIconKey>("link");
+  const [savingType, setSavingType] = useState(false);
+  const [deletingTypeId, setDeletingTypeId] = useState("");
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -199,7 +240,7 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
   }
 
   function contactTypeLabel(type: ContactType) {
-    const map: Record<ContactType, string> = {
+    const map: Record<string, string> = {
       phone: t.employeeForm.phone,
       telegram: t.employeeForm.telegram,
       facebook: t.employeeForm.facebook,
@@ -210,7 +251,136 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
       website: t.employeeForm.website,
       custom: t.employeeForm.custom,
     };
-    return map[type];
+    const catalog = typeOptions.find((item) => item.slug === type);
+    if (
+      catalog?.builtin &&
+      catalog.name === BUILTIN_CONTACT_TYPE_NAMES[type] &&
+      map[type]
+    ) {
+      return map[type];
+    }
+    return catalog?.name || map[type] || type;
+  }
+
+  const typeSelectOptions = useMemo(() => {
+    const known = new Set(typeOptions.map((item) => item.slug));
+    const extras = contacts
+      .filter((contact) => contact.type && !known.has(contact.type))
+      .map((contact) => ({
+        id: contact.type,
+        name: contact.type,
+        slug: contact.type,
+        builtin: false,
+        kind: "link" as const,
+        icon: defaultContactIcon(contact.type),
+        createdAt: "",
+      }));
+    return sortContactTypes([...typeOptions, ...extras]);
+  }, [contacts, typeOptions]);
+
+  async function onAddContactType() {
+    const label = newTypeName.trim();
+    if (!label) return;
+    setAddingType(true);
+    setError("");
+    try {
+      const slug = slugifyContactType(label);
+      const existing = typeOptions.find(
+        (option) =>
+          option.slug === slug ||
+          option.name.toLowerCase() === label.toLowerCase(),
+      );
+      if (existing) {
+        setNewTypeName("");
+        return;
+      }
+      const res = await fetch("/api/contact-types", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: label, icon: newTypeIcon }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || t.employeeForm.addTypeFailed);
+      const created = data as ContactTypeDef;
+      setTypeOptions((prev) => sortContactTypes([...prev, created]));
+      setContacts((prev) => {
+        const emptyIndex = [...prev]
+          .reverse()
+          .findIndex((item) => !item.value.trim());
+        if (emptyIndex === -1) {
+          return [...prev, { ...emptyContact(created.slug) }];
+        }
+        const index = prev.length - 1 - emptyIndex;
+        return prev.map((item, i) =>
+          i === index ? { ...item, type: created.slug } : item,
+        );
+      });
+      setNewTypeName("");
+      setNewTypeIcon("link");
+      setNewTypeIconTouched(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.employeeForm.addTypeFailed);
+    } finally {
+      setAddingType(false);
+    }
+  }
+
+  async function onRenameContactType() {
+    if (!editingTypeId) return;
+    const label = editingTypeName.trim();
+    if (!label) return;
+    setSavingType(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/contact-types/${editingTypeId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: label, icon: editingTypeIcon }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || t.employeeForm.updateTypeFailed);
+      const updated = data as ContactTypeDef;
+      setTypeOptions((prev) =>
+        sortContactTypes(prev.map((item) => (item.id === updated.id ? updated : item))),
+      );
+      setEditingTypeId("");
+      setEditingTypeName("");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : t.employeeForm.updateTypeFailed,
+      );
+    } finally {
+      setSavingType(false);
+    }
+  }
+
+  async function onDeleteContactType(type: ContactTypeDef) {
+    if (type.builtin) return;
+    if (contacts.some((contact) => contact.type === type.slug)) {
+      setError(t.employeeForm.typeInUse);
+      return;
+    }
+    if (!window.confirm(t.employeeForm.deleteTypeConfirm)) return;
+    setDeletingTypeId(type.id);
+    setError("");
+    try {
+      const res = await fetch(`/api/contact-types/${type.id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || t.employeeForm.deleteTypeFailed);
+      setTypeOptions((prev) => prev.filter((item) => item.id !== type.id));
+      if (editingTypeId === type.id) {
+        setEditingTypeId("");
+        setEditingTypeName("");
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : t.employeeForm.deleteTypeFailed,
+      );
+    } finally {
+      setDeletingTypeId("");
+    }
   }
 
   function languageLabel(code: SpokenLanguage) {
@@ -278,9 +448,9 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-6 lg:grid-cols-[1.45fr_0.9fr]">
-      <div className="space-y-5">
-        <section className="surface animate-rise space-y-5 p-6 md:p-8">
+    <form onSubmit={onSubmit} className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(240px,0.9fr)]">
+      <div className="min-w-0 space-y-5">
+        <section className="surface animate-rise space-y-5 p-4 sm:p-6 md:p-8">
           <div>
             <h2 className="type-section">{t.employeeForm.profile}</h2>
             <p className="type-helper mt-1 text-[var(--muted)]">
@@ -328,7 +498,7 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
         </section>
 
         <section
-          className="surface animate-rise space-y-4 p-6 md:p-8"
+          className="surface animate-rise space-y-4 p-4 sm:p-6 md:p-8"
           style={{ animationDelay: "0.04s" }}
         >
           <div>
@@ -371,7 +541,7 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
             />
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-ghost w-full sm:w-auto"
               disabled={addingLanguage || !newLanguage.trim()}
               onClick={() => void onAddLanguage()}
             >
@@ -383,7 +553,7 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
         </section>
 
         <section
-          className="surface animate-rise space-y-5 p-6 md:p-8"
+          className="surface animate-rise space-y-5 p-4 sm:p-6 md:p-8"
           style={{ animationDelay: "0.06s" }}
         >
           <div>
@@ -394,7 +564,7 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
           </div>
 
           {spokenLanguages.length === 0 ? (
-            <p className="type-body rounded-xl border border-dashed border-[rgba(212,175,55,0.25)] bg-black/20 px-4 py-5 text-[var(--muted)]">
+            <p className="type-body rounded-xl border border-dashed border-[rgba(216,156,19,0.25)] bg-black/20 px-4 py-5 text-[var(--muted)]">
               {t.employeeForm.languagesUsedEmpty}
             </p>
           ) : (
@@ -420,7 +590,7 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
                     >
                       {languageLabel(code)}
                       {filled && !active ? (
-                        <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#3ecf8e]" />
+                        <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#1FA66A]" />
                       ) : null}
                     </button>
                   );
@@ -473,11 +643,11 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
         </section>
 
         <section
-          className="surface animate-rise space-y-5 p-6 md:p-8"
+          className="surface animate-rise space-y-5 p-4 sm:p-6 md:p-8"
           style={{ animationDelay: "0.08s" }}
         >
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0">
               <h2 className="type-section">{t.employeeForm.personalContact}</h2>
               <p className="type-helper mt-1 text-[var(--muted)]">
                 {t.employeeForm.personalContactHint}
@@ -485,7 +655,7 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
             </div>
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-ghost w-full sm:w-auto"
               onClick={() => setContacts((prev) => [...prev, emptyContact()])}
             >
               {t.employeeForm.addMoreContact}
@@ -496,7 +666,7 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
             {contacts.map((contact) => (
               <div
                 key={contact.id}
-                className="grid gap-3 rounded-2xl border border-[rgba(212,175,55,0.14)] bg-black/20 p-4 md:grid-cols-[180px_1fr_auto]"
+                className="grid gap-3 rounded-2xl border border-[rgba(216,156,19,0.14)] bg-black/20 p-4 md:grid-cols-[180px_1fr_auto]"
               >
                 <label className="block space-y-2">
                   <span className="type-label text-[var(--muted)]">
@@ -511,9 +681,9 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
                       })
                     }
                   >
-                    {CONTACT_TYPE_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {contactTypeLabel(option.value)}
+                    {typeSelectOptions.map((option) => (
+                      <option key={option.slug} value={option.slug}>
+                        {contactTypeLabel(option.slug)}
                       </option>
                     ))}
                   </select>
@@ -572,16 +742,173 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
               </div>
             ))}
           </div>
+
+          <div className="space-y-3 rounded-2xl border border-dashed border-[rgba(216,156,19,0.22)] bg-black/15 p-4">
+            <div>
+              <h3 className="type-label text-[var(--muted)]">
+                {t.employeeForm.manageTypes}
+              </h3>
+              <p className="type-helper mt-1 text-[var(--muted)]">
+                {t.employeeForm.manageTypesHint}
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <input
+                className="field sm:max-w-xs"
+                value={newTypeName}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setNewTypeName(value);
+                  if (!newTypeIconTouched) {
+                    setNewTypeIcon(defaultContactIcon(slugifyContactType(value)));
+                  }
+                }}
+                placeholder={t.employeeForm.addTypePlaceholder}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void onAddContactType();
+                  }
+                }}
+              />
+              <button
+                type="button"
+                className="btn btn-ghost w-full sm:w-auto"
+                disabled={addingType || !newTypeName.trim()}
+                onClick={() => void onAddContactType()}
+              >
+                {addingType ? t.employeeForm.addingType : t.employeeForm.addType}
+              </button>
+            </div>
+            <ContactIconPicker
+              value={newTypeIcon}
+              label={t.employeeForm.typeIconHint}
+              onChange={(icon) => {
+                setNewTypeIcon(icon);
+                setNewTypeIconTouched(true);
+              }}
+            />
+            <div className="space-y-2">
+              {typeOptions.map((type) => {
+                const editing = editingTypeId === type.id;
+                return (
+                  <div
+                    key={type.id}
+                    className="flex flex-col gap-2 rounded-xl border border-[rgba(216,156,19,0.12)] bg-black/20 px-3 py-2 sm:flex-row sm:items-center"
+                  >
+                    {editing ? (
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <input
+                          className="field sm:max-w-xs"
+                          value={editingTypeName}
+                          onChange={(e) => setEditingTypeName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              void onRenameContactType();
+                            }
+                            if (e.key === "Escape") {
+                              setEditingTypeId("");
+                              setEditingTypeName("");
+                            }
+                          }}
+                        />
+                        <ContactIconPicker
+                          value={editingTypeIcon}
+                          label={t.employeeForm.typeIcon}
+                          onChange={setEditingTypeIcon}
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[rgba(216,156,19,0.28)] text-[var(--accent-strong)]">
+                          <ContactTypeIcon
+                            icon={type.icon || defaultContactIcon(type.slug)}
+                          />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="type-body truncate font-medium">
+                            {contactTypeLabel(type.slug)}
+                          </p>
+                          <p className="type-helper text-[var(--muted)]">
+                            {type.builtin
+                              ? t.employeeForm.builtinType
+                              : t.employeeForm.customType}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                    <div className="flex flex-wrap gap-2 sm:ml-auto">
+                      {editing ? (
+                        <>
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            disabled={savingType || !editingTypeName.trim()}
+                            onClick={() => void onRenameContactType()}
+                          >
+                            {savingType ? t.common.saving : t.common.save}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-ghost"
+                            onClick={() => {
+                              setEditingTypeId("");
+                              setEditingTypeName("");
+                            }}
+                          >
+                            {t.common.cancel}
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="btn btn-ghost"
+                            onClick={() => {
+                              setEditingTypeId(type.id);
+                              setEditingTypeName(type.name);
+                              setEditingTypeIcon(
+                                (CONTACT_ICON_KEYS as readonly string[]).includes(
+                                  type.icon,
+                                )
+                                  ? (type.icon as ContactIconKey)
+                                  : defaultContactIcon(type.slug),
+                              );
+                            }}
+                          >
+                            {t.common.edit}
+                          </button>
+                          {type.builtin ? null : (
+                            <button
+                              type="button"
+                              className="btn btn-danger"
+                              disabled={deletingTypeId === type.id}
+                              onClick={() => void onDeleteContactType(type)}
+                            >
+                              {deletingTypeId === type.id
+                                ? t.common.deleting
+                                : t.common.delete}
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </section>
 
         {error ? (
-          <p className="type-body rounded-xl bg-[rgba(255,107,107,0.1)] px-4 py-3 text-[var(--danger)]">
+          <p className="type-body rounded-xl bg-[rgba(229,57,53,0.12)] px-4 py-3 text-[var(--danger)]">
             {error}
           </p>
         ) : null}
 
-        <div className="flex flex-wrap gap-3">
-          <button className="btn btn-primary" type="submit" disabled={saving || !departmentId}>
+        <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+          <button className="btn btn-primary col-span-2 w-full sm:col-span-1 sm:w-auto" type="submit" disabled={saving || !departmentId}>
             {saving
               ? t.common.saving
               : employee
@@ -589,7 +916,7 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
                 : t.employeeForm.createEmployee}
           </button>
           <button
-            className="btn btn-ghost"
+            className="btn btn-ghost col-span-2 w-full sm:col-span-1 sm:w-auto"
             type="button"
             onClick={() => router.push("/employees")}
           >
@@ -598,8 +925,8 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
         </div>
       </div>
 
-      <aside className="animate-rise space-y-4 self-start" style={{ animationDelay: "0.08s" }}>
-        <div className="surface overflow-hidden p-6">
+      <aside className="animate-rise min-w-0 space-y-4 self-start" style={{ animationDelay: "0.08s" }}>
+        <div className="surface overflow-hidden p-4 sm:p-6">
           <p className="type-helper font-medium uppercase tracking-[0.18em] text-[var(--muted)]">
             {t.employeeForm.preview}
             {activeLang ? (
@@ -628,7 +955,7 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
               ].map(([label, value]) => (
                 <div
                   key={label}
-                  className="flex items-center justify-between gap-3 rounded-full border border-[rgba(212,175,55,0.18)] bg-black/35 px-4 py-2.5"
+                  className="flex items-center justify-between gap-3 rounded-full border border-[rgba(216,156,19,0.18)] bg-black/35 px-4 py-2.5"
                 >
                   <span className="type-helper font-medium tracking-wide text-[var(--muted)]">
                     {label}
@@ -653,7 +980,7 @@ export function EmployeeForm({ departments, languages = [], employee }: Props) {
           </div>
         </div>
 
-        <div className="surface p-6">
+        <div className="surface p-4 sm:p-6">
           <ImageUpload
             label={t.employeeForm.profilePhoto}
             hint={t.employeeForm.profilePhotoHint}
